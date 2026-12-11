@@ -1,0 +1,22 @@
+{
+  "name": "desktop-contr",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted remote desktop: React PWA client + Electron Windows host agent + WebRTC signaling.",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "server"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w @desktop-contr/server",
+    "dev:web": "npm run dev -w @desktop-contr/web",
+    "dev:agent": "npm run dev -w @desktop-contr/agent",
+    "build:web": "npm run build -w @desktop-contr/web",
+    "build:agent": "npm run build -w @desktop-contr/agent",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

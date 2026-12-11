@@ -1,0 +1,9 @@
+import { contextBridge, ipcRenderer } from 'electron';
+
+contextBridge.exposeInMainWorld('agent', {
+  getConfig: () => ipcRenderer.invoke('config:get'),
+  getDisplays: () => ipcRenderer.invoke('capture:get-displays'),
+  inject: (evt: unknown) => ipcRenderer.send('input:inject', evt),
+  minimize: () => ipcRenderer.send('window:minimize'),
+  keepAwake: (on: boolean) => ipcRenderer.send('power:keep-awake', on),
+});

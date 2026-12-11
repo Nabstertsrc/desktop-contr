@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Desktop Control — Host</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <main id="app">
+      <h1>Desktop Control</h1>
+      <p class="hint">Pairing code</p>
+      <div id="code">------</div>
+      <p id="status">Ready</p>
+      <div class="actions">
+        <button id="start">Start session</button>
+        <button id="minimize">Minimize</button>
+      </div>
+      <video id="preview" autoplay muted playsinline></video>
+    </main>
+    <script type="module" src="./src/index.ts"></script>
+  </body>
+</html>

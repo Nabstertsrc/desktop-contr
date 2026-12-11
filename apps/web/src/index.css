@@ -1,0 +1,328 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0f14;
+  --panel: #141b24;
+  --panel-2: #1c2530;
+  --border: #263140;
+  --text: #e6edf3;
+  --text-dim: #8b98a5;
+  --accent: #4f8cff;
+  --danger: #ff5c5c;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  user-select: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: var(--panel-2);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* --- Connect screen ----------------------------------------------------- */
+
+.connect {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+}
+
+.connect h1 {
+  font-size: 28px;
+  letter-spacing: -0.5px;
+}
+
+.connect p {
+  color: var(--text-dim);
+  font-size: 14px;
+  max-width: 280px;
+}
+
+.connect input {
+  width: 220px;
+  padding: 14px;
+  font-size: 28px;
+  letter-spacing: 8px;
+  text-align: center;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  outline: none;
+}
+.connect input:focus {
+  border-color: var(--accent);
+}
+
+.connect button {
+  width: 220px;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.connect .error {
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.connect button.wake {
+  background: var(--panel-2);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+
+.connect button.recent {
+  background: transparent;
+  color: var(--accent);
+  border: 1px dashed var(--accent);
+  font-size: 14px;
+}
+
+.connect .wake-status {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- Remote screen ------------------------------------------------------ */
+
+.remote {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.remote-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.remote-top .grow {
+  flex: 1;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #2ecc71;
+  box-shadow: 0 0 8px #2ecc71;
+}
+
+.remote-top button {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  border: 1px solid var(--border);
+}
+
+.video-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #000;
+  overflow: hidden;
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.grid-tile {
+  position: absolute;
+  background: #000;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.trackpad {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: none;
+  z-index: 2;
+}
+
+.trackpad-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #cfd8e0;
+  border-radius: 999px;
+  font-size: 11px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* --- Controls ----------------------------------------------------------- */
+
+.controls {
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.type-row {
+  display: flex;
+  gap: 8px;
+}
+.type-row input {
+  flex: 1;
+  padding: 10px 12px;
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+  user-select: text;
+}
+.type-row input:focus {
+  border-color: var(--accent);
+}
+.type-row button {
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.modifier-bar {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.modifier-bar button {
+  padding: 10px 0;
+  border-radius: 8px;
+  font-size: 13px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  touch-action: none;
+  -webkit-user-select: none;
+}
+.modifier-bar button:active {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* --- On-screen keyboard ------------------------------------------------- */
+
+.keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.kb-row {
+  display: flex;
+  gap: 4px;
+}
+
+.kb-key {
+  flex: 1;
+  height: 40px;
+  min-width: 0;
+  border-radius: 6px;
+  font-size: 15px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  touch-action: none;
+  -webkit-user-select: none;
+}
+.kb-key:active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.kb-action {
+  background: #222c38;
+  font-size: 13px;
+  color: #aeb9c4;
+}
+
+.kb-space {
+  flex: 4;
+}
+
+.kb-layer {
+  flex: 1.4;
+  font-weight: 600;
+}
+
+.kb-active {
+  background: var(--accent);
+  color: #fff;
+}

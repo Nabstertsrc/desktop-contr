@@ -1,0 +1,114 @@
+import { app, BrowserWindow, ipcMain, desktopCapturer, screen, powerSaveBlocker } from 'electron';
+import { join } from 'node:path';
+import { InputInjector } from './inject';
+import type { DisplayInfo, InputEvent } from '@shared/protocol';
+
+export interface CapturableDisplay extends DisplayInfo {
+  id: string;
+}
+
+const injector = new InputInjector();
+const virtualBounds = { minX: 0, minY: 0, width: 1920, height: 1080 };
+let wakeLockId: number | null = null;
+
+function computeVirtualBounds(displays: DisplayInfo[]): void {
+  if (displays.length === 0) return;
+  virtualBounds.minX = Math.min(...displays.map((d) => d.x));
+  virtualBounds.minY = Math.min(...displays.map((d) => d.y));
+  const maxX = Math.max(...displays.map((d) => d.x + d.width));
+  const maxY = Math.max(...displays.map((d) => d.y + d.height));
+  virtualBounds.width = Math.max(1, maxX - virtualBounds.minX);
+  virtualBounds.height = Math.max(1, maxY - virtualBounds.minY);
+}
+
+function createWindow(): void {
+  const win = new BrowserWindow({
+    width: 380,
+    height: 720,
+    minWidth: 320,
+    minHeight: 480,
+    title: 'Desktop Control — Host',
+    backgroundColor: '#0b0f14',
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+
+  if (process.env['ELECTRON_RENDERER_URL']) {
+    win.loadURL(process.env['ELECTRON_RENDERER_URL']);
+  } else {
+    win.loadFile(join(__dirname, '../renderer/index.html'));
+  }
+}
+
+app.whenReady().then(() => {
+  injector.start(join(app.getAppPath(), 'resources', 'inject.ps1'));
+
+  ipcMain.handle('config:get', () => ({
+    signalingUrl: process.env.SIGNALING_URL ?? 'ws://localhost:8787',
+    turn: {
+      urls: process.env.TURN_URLS,
+      username: process.env.TURN_USERNAME,
+      credential: process.env.TURN_CREDENTIAL,
+    },
+  }));
+
+  ipcMain.handle('capture:get-displays', async (): Promise<CapturableDisplay[]> => {
+    const sources = await desktopCapturer.getSources({ types: ['screen'] });
+    const displays: CapturableDisplay[] = screen
+      .getAllDisplays()
+      .map((d) => {
+        const source = sources.find((s) => s.display_id === String(d.id));
+        return {
+          id: source?.id ?? '',
+          x: d.bounds.x,
+          y: d.bounds.y,
+          width: d.bounds.width,
+          height: d.bounds.height,
+        };
+      })
+      .filter((d) => d.id !== '')
+      .sort((a, b) => a.x - b.x);
+
+    computeVirtualBounds(displays);
+    return displays;
+  });
+
+  ipcMain.on('input:inject', (_event, evt: InputEvent) => {
+    if (evt.kind === 'mouse' && evt.action === 'move' && typeof evt.x === 'number' && typeof evt.y === 'number') {
+      const x = Math.round(virtualBounds.minX + evt.x * virtualBounds.width);
+      const y = Math.round(virtualBounds.minY + evt.y * virtualBounds.height);
+      injector.send({ ...evt, x, y });
+    } else {
+      injector.send(evt);
+    }
+  });
+
+  ipcMain.on('window:minimize', () => {
+    BrowserWindow.getFocusedWindow()?.minimize();
+  });
+
+  ipcMain.on('power:keep-awake', (_event, on: boolean) => {
+    if (on) {
+      if (wakeLockId === null || !powerSaveBlocker.isStarted(wakeLockId)) {
+        wakeLockId = powerSaveBlocker.start('prevent-display-sleep');
+      }
+    } else if (wakeLockId !== null) {
+      if (powerSaveBlocker.isStarted(wakeLockId)) powerSaveBlocker.stop(wakeLockId);
+      wakeLockId = null;
+    }
+  });
+
+  createWindow();
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
+});
+
+app.on('window-all-closed', () => {
+  injector.stop();
+  if (process.platform !== 'darwin') app.quit();
+});
