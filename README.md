@@ -85,10 +85,14 @@ Copy `.env.example` values where relevant:
 
 ## Deployment
 
-### 1. Client (PWA) on Vercel
+### 1. Client (PWA) on Vercel or Netlify
 
-Deploy `apps/web` as a static site. Full step-by-step (including getting a
-public `wss://` signaling URL and connecting from an iPhone) is in
+The client is a static Vite build, so it deploys to either host. **Currently
+live on Netlify:** `https://desktop-contr-app.netlify.app` — see
+[`docs/netlify-deploy.md`](docs/netlify-deploy.md) for the exact CLI/Git commands.
+
+**Vercel** — full step-by-step (including getting a public `wss://` signaling
+URL and connecting from an iPhone) is in
 [`docs/vercel-ios-testing.md`](docs/vercel-ios-testing.md). Key points:
 
 - Set **Root Directory** to `apps/web` and enable **"Include source files
