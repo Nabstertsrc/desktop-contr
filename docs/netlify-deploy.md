@@ -3,6 +3,10 @@
 The web client is currently live at **https://desktop-contr-app.netlify.app**
 (site id `c8e8a355-e47b-48ab-bddc-3ce699cf2918`).
 
+The signaling server is hosted free on Render at
+**`wss://desktop-contr-signaling.onrender.com`** (see
+[`docs/hosting-signaling.md`](hosting-signaling.md)).
+
 ## One-time setup
 
 The repo has a root `netlify.toml` (build command + publish dir) for

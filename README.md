@@ -88,8 +88,14 @@ Copy `.env.example` values where relevant:
 ### 1. Client (PWA) on Vercel or Netlify
 
 The client is a static Vite build, so it deploys to either host. **Currently
-live on Netlify:** `https://desktop-contr-app.netlify.app` — see
-[`docs/netlify-deploy.md`](docs/netlify-deploy.md) for the exact CLI/Git commands.
+deployed:**
+
+- Client (Netlify): `https://desktop-contr-app.netlify.app`
+- Signaling (Render, free): `wss://desktop-contr-signaling.onrender.com`
+
+See [`docs/netlify-deploy.md`](docs/netlify-deploy.md) and
+[`docs/hosting-signaling.md`](docs/hosting-signaling.md) for the exact CLI/Git
+commands.
 
 **Vercel** — full step-by-step (including getting a public `wss://` signaling
 URL and connecting from an iPhone) is in

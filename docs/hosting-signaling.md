@@ -5,6 +5,8 @@ so it can't run on Netlify/Vercel. It is a single self-contained Node process
 and runs free on any WebSocket-capable PaaS. A `Dockerfile` and `render.yaml`
 blueprint are included.
 
+**Currently deployed on Render (free):** `wss://desktop-contr-signaling.onrender.com`
+
 ## Option A — Render (free, recommended)
 
 1. Push the repo to GitHub.
