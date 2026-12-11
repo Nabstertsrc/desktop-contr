@@ -53,5 +53,7 @@ Authentication** (or Site settings → Access).
 ## Signaling server (required before it connects)
 
 The deployed client still needs a public `wss://` signaling URL (Netlify can't
-host WebSockets). See `docs/vercel-ios-testing.md` §2 for cloudflared/Tailscale
-options, then set `VITE_SIGNALING_URL` and redeploy with the command above.
+host WebSockets). **Recommended:** host it free on Render — see
+[`docs/hosting-signaling.md`](hosting-signaling.md). (Or use a local
+cloudflared/Tailscale tunnel as in `docs/vercel-ios-testing.md` §2.) Then set
+`VITE_SIGNALING_URL` and redeploy with the command above.

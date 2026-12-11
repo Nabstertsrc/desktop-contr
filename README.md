@@ -107,9 +107,11 @@ URL and connecting from an iPhone) is in
 
 ### 2. Signaling server
 
-Vercel cannot host long-lived WebSockets, so run `server/src/ws.ts` on a
-service with persistent sockets (Fly.io, Railway, Render) or use a managed
-realtime service (Ably, Pusher, Supabase Realtime) and swap `SignalingClient`.
+Vercel/Netlify cannot host long-lived WebSockets. Run `server/src/ws.ts` on a
+free WebSocket-capable host — **Render's free tier is the easiest** (a
+`Dockerfile` + `render.yaml` blueprint are included). Full steps:
+[`docs/hosting-signaling.md`](docs/hosting-signaling.md). Alternatives: Railway,
+Koyeb, Fly.io, or a managed realtime service (Ably, Pusher, Supabase Realtime).
 
 ### 3. Host agent
 

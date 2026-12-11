@@ -1,0 +1,18 @@
+# Render blueprint — free WebSocket hosting for the signaling server.
+# Deploy via Render → "New +" → "Blueprint" → select this repo, or use the
+# "Deploy to Render" button (update `repo` below to your GitHub URL).
+services:
+  - type: web
+    name: desktop-contr-signaling
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 8080
+      # Optional hardening (see README "Security"):
+      # - key: PAIRING_SECRET
+      #   sync: false
+      # - key: WAKE_MAC
+      #   sync: false
