@@ -61,6 +61,18 @@ export default function ModifierBar({ sendInput }: { sendInput: (e: InputEvent) 
             {k.label}
           </button>
         ))}
+        <button
+          className="right-click"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            sendInput({ kind: 'mouse', action: 'down', button: 2 });
+          }}
+          onPointerUp={() => sendInput({ kind: 'mouse', action: 'up', button: 2 })}
+          onPointerCancel={() => sendInput({ kind: 'mouse', action: 'up', button: 2 })}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          R-Click
+        </button>
       </div>
     </div>
   );

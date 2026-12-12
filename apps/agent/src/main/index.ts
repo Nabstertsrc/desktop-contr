@@ -110,10 +110,15 @@ app.whenReady().then(() => {
   });
 
   ipcMain.on('input:inject', (_event, evt: InputEvent) => {
-    if (evt.kind === 'mouse' && evt.action === 'move' && typeof evt.x === 'number' && typeof evt.y === 'number') {
-      const x = Math.round(virtualBounds.minX + evt.x * virtualBounds.width);
-      const y = Math.round(virtualBounds.minY + evt.y * virtualBounds.height);
-      injector.send({ ...evt, x, y });
+    if (evt.kind === 'mouse' && evt.action === 'move') {
+      if (typeof evt.dx === 'number' || typeof evt.dy === 'number') {
+        // Relative move — pass pixel deltas straight through.
+        injector.send(evt);
+      } else if (typeof evt.x === 'number' && typeof evt.y === 'number') {
+        const x = Math.round(virtualBounds.minX + evt.x * virtualBounds.width);
+        const y = Math.round(virtualBounds.minY + evt.y * virtualBounds.height);
+        injector.send({ ...evt, x, y });
+      }
     } else {
       injector.send(evt);
     }

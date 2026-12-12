@@ -9,8 +9,10 @@ using System;
 using System.Runtime.InteropServices;
 public static class InputApi {
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
     [DllImport("user32.dll")] public static extern void mouse_event(uint dwFlags, uint dx, uint dy, uint dwData, UIntPtr dwExtraInfo);
     [DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+    [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; }
 }
 "@
 Add-Type -TypeDefinition $src
@@ -29,7 +31,18 @@ while ($null -ne ($line = $reader.ReadLine())) {
         if ($cmd.kind -eq 'mouse') {
             switch ($cmd.action) {
                 'move' {
-                    [InputApi]::SetCursorPos([int]$cmd.x, [int]$cmd.y)
+                    if ($null -ne $cmd.dx -or $null -ne $cmd.dy) {
+                        # Relative move: exact 1:1 (bypasses pointer acceleration).
+                        $dx = if ($null -ne $cmd.dx) { [int]$cmd.dx } else { 0 }
+                        $dy = if ($null -ne $cmd.dy) { [int]$cmd.dy } else { 0 }
+                        $pt = New-Object 'InputApi+POINT'
+                        if ([InputApi]::GetCursorPos([ref]$pt)) {
+                            [InputApi]::SetCursorPos(($pt.X + $dx), ($pt.Y + $dy)) | Out-Null
+                        }
+                    }
+                    else {
+                        [InputApi]::SetCursorPos([int]$cmd.x, [int]$cmd.y) | Out-Null
+                    }
                 }
                 'down' {
                     $f = switch ([int]$cmd.button) { 0 { 0x02 } 1 { 0x20 } 2 { 0x08 } default { 0x02 } }
