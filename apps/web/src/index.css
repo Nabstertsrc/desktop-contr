@@ -27,8 +27,10 @@ body {
   color: var(--text);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
   user-select: none;
+  overscroll-behavior: none;
 }
 
 button {
@@ -203,6 +205,9 @@ button:disabled {
   touch-action: none;
   cursor: none;
   z-index: 2;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .trackpad-hint {

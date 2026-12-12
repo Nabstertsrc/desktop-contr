@@ -7,8 +7,8 @@ const SENSITIVITY = 2;
 const TAP_THRESHOLD = 6;
 /** Hold this long (without moving) to start a drag. */
 const LONG_PRESS_MS = 400;
-/** Finger pixels per scroll notch. */
-const SCROLL_NOTCH_PX = 24;
+/** Finger pixels per scroll notch (smaller = more sensitive). */
+const SCROLL_NOTCH_PX = 10;
 
 interface PointerState {
   startX: number;
@@ -29,6 +29,7 @@ export default function Trackpad({ sendInput }: { sendInput: (e: InputEvent) => 
   const longPressTimer = useRef<number | null>(null);
   const twoFinger = useRef(false);
   const lastCenter = useRef<{ x: number; y: number } | null>(null);
+  const scrollAccum = useRef({ x: 0, y: 0 });
 
   const clearLongPress = () => {
     if (longPressTimer.current !== null) {
@@ -75,6 +76,7 @@ export default function Trackpad({ sendInput }: { sendInput: (e: InputEvent) => 
       }
       twoFinger.current = true;
       lastCenter.current = center();
+      scrollAccum.current = { x: 0, y: 0 };
     }
   };
 
@@ -105,17 +107,23 @@ export default function Trackpad({ sendInput }: { sendInput: (e: InputEvent) => 
       p.lastY = e.clientY;
       const c = center();
       if (lastCenter.current) {
-        const ddy = lastCenter.current.y - c.y; // fingers up => scroll up
+        // fingers up => scroll up
+        const ddy = lastCenter.current.y - c.y;
         const ddx = lastCenter.current.x - c.x;
-        if (Math.abs(ddy) >= SCROLL_NOTCH_PX) {
-          const notches = Math.max(1, Math.round(Math.abs(ddy) / SCROLL_NOTCH_PX));
-          sendInput({ kind: 'mouse', action: 'scroll', dy: Math.sign(ddy) * notches });
-          lastCenter.current = c;
+        lastCenter.current = c;
+
+        scrollAccum.current.y += ddy;
+        scrollAccum.current.x += ddx;
+
+        const sy = Math.trunc(scrollAccum.current.y / SCROLL_NOTCH_PX);
+        const sx = Math.trunc(scrollAccum.current.x / SCROLL_NOTCH_PX);
+        if (sy !== 0) {
+          sendInput({ kind: 'mouse', action: 'scroll', dy: sy });
+          scrollAccum.current.y -= sy * SCROLL_NOTCH_PX;
         }
-        if (Math.abs(ddx) >= SCROLL_NOTCH_PX) {
-          const notches = Math.max(1, Math.round(Math.abs(ddx) / SCROLL_NOTCH_PX));
-          sendInput({ kind: 'mouse', action: 'scroll', dx: Math.sign(ddx) * notches });
-          lastCenter.current = c;
+        if (sx !== 0) {
+          sendInput({ kind: 'mouse', action: 'scroll', dx: sx });
+          scrollAccum.current.x -= sx * SCROLL_NOTCH_PX;
         }
       }
     }
@@ -138,6 +146,7 @@ export default function Trackpad({ sendInput }: { sendInput: (e: InputEvent) => 
       }
       twoFinger.current = false;
       lastCenter.current = null;
+      scrollAccum.current = { x: 0, y: 0 };
     }
   };
 
@@ -149,6 +158,7 @@ export default function Trackpad({ sendInput }: { sendInput: (e: InputEvent) => 
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
+      onContextMenu={(e) => e.preventDefault()}
     >
       <span className="trackpad-hint">Move to move · tap to click · hold + drag to drag · two fingers to scroll</span>
     </div>
