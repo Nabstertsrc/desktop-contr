@@ -34,6 +34,7 @@ function setStatus(text: string): void {
 }
 
 async function captureDisplay(id: string, width: number, height: number): Promise<MediaStream> {
+  console.log(`[renderer] getUserMedia for display id=${id} ${width}x${height}`);
   return navigator.mediaDevices.getUserMedia({
     video: {
       mandatory: {
@@ -134,7 +135,9 @@ startBtn.addEventListener('click', async () => {
   try {
     stopped = false;
     setStatus('Capturing screen…');
+    console.log('[renderer] start: getting displays');
     const displays = await window.agent.getDisplays();
+    console.log('[renderer] start: got', displays.length, 'display(s)');
     if (displays.length === 0) throw new Error('No displays found to capture');
 
     // Capture every monitor and combine their video tracks into one stream.
@@ -144,15 +147,10 @@ startBtn.addEventListener('click', async () => {
       s.getVideoTracks().forEach((t) => stream.addTrack(t));
     }
     localStream = stream;
+    console.log('[renderer] start: captured video, tracks=', stream.getVideoTracks().length);
 
-    try {
-      const audio = await navigator.mediaDevices.getUserMedia({
-        audio: { mandatory: { chromeMediaSource: 'desktop' } },
-      } as unknown as MediaStreamConstraints);
-      audio.getAudioTracks().forEach((t) => stream.addTrack(t));
-    } catch {
-      console.warn('System audio capture unavailable');
-    }
+    // System audio capture is intentionally disabled: getUserMedia for desktop
+    // audio hangs/blocks the renderer on Windows. Video-only for now.
 
     // Preview the primary (left-most) monitor only.
     if (stream.getVideoTracks().length > 0) {
@@ -161,6 +159,7 @@ startBtn.addEventListener('click', async () => {
 
     const layout: DisplayInfo[] = displays.map(({ x, y, width, height }) => ({ x, y, width, height }));
 
+    setStatus('Connecting to signaling server…');
     session = await beginSession(stream, layout);
     setStatus(`Waiting for a client… (${displays.length} display${displays.length === 1 ? '' : 's'})`);
     startBtn.textContent = 'Stop';

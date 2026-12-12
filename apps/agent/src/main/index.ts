@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, desktopCapturer, screen, powerSaveBlocker } from 'electron';
+import { app, BrowserWindow, ipcMain, desktopCapturer, screen, powerSaveBlocker, session } from 'electron';
 import { join } from 'node:path';
 import { InputInjector } from './inject';
 import type { DisplayInfo, InputEvent } from '@shared/protocol';
@@ -44,6 +44,14 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
+  // Grant media/screen-capture permissions so the renderer's getUserMedia
+  // (desktop capture) isn't silently denied/hung in a packaged app.
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) => {
+    const allowed = ['media', 'display-capture', 'desktopCapture', 'audioCapture', 'videoCapture'];
+    callback(allowed.includes(permission));
+  });
+  session.defaultSession.setPermissionCheckHandler(() => true);
+
   // In dev, inject.ps1 lives in apps/agent/resources/. In a packaged app it is
   // copied (via electron-builder extraResources) next to the executable, outside
   // the asar archive, because PowerShell can't read a file inside an asar.
@@ -62,7 +70,12 @@ app.whenReady().then(() => {
   }));
 
   ipcMain.handle('capture:get-displays', async (): Promise<CapturableDisplay[]> => {
-    const sources = await desktopCapturer.getSources({ types: ['screen'] });
+    console.log('[capture] listing screen sources…');
+    const sources = await Promise.race([
+      desktopCapturer.getSources({ types: ['screen'] }),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Timed out listing screens')), 10000)),
+    ]);
+    console.log(`[capture] got ${sources.length} screen source(s)`);
     const displays: CapturableDisplay[] = screen
       .getAllDisplays()
       .map((d) => {
@@ -77,6 +90,20 @@ app.whenReady().then(() => {
       })
       .filter((d) => d.id !== '')
       .sort((a, b) => a.x - b.x);
+
+    // Fallback: if display_id matching failed, use sources in their own order.
+    if (displays.length === 0 && sources.length > 0) {
+      console.warn('[capture] display_id matching failed; using raw sources');
+      displays.push(
+        ...sources.map((s) => ({
+          id: s.id,
+          x: 0,
+          y: 0,
+          width: s.thumbnail.getSize().width,
+          height: s.thumbnail.getSize().height,
+        })),
+      );
+    }
 
     computeVirtualBounds(displays);
     return displays;
