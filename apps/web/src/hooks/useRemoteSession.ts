@@ -173,10 +173,14 @@ export function useRemoteSession(): RemoteSessionController {
         },
         onDisconnected: () => scheduleReconnect(),
         onSignalingClosed: () => scheduleReconnect(),
-        onRejected: (_code, message) => {
+        onRejected: (code, message) => {
           intentional.current = true;
           clearTimer();
-          setError(message);
+          setError(
+            code === 'replaced'
+              ? 'This session was taken over by another connection.'
+              : message,
+          );
           setState('error');
         },
         onError: () => scheduleReconnect(),

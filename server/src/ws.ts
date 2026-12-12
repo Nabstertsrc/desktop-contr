@@ -146,9 +146,25 @@ wss.on('connection', (ws) => {
       }
 
       const role: Role = msg.role === 'host' ? 'host' : 'client';
-      if (role === 'host' ? room.host : room.client) {
-        send(ws, { type: 'error', code: 'role-taken', message: 'That role is already connected' });
-        return;
+      const existing = role === 'host' ? room.host : room.client;
+      if (existing) {
+        // Newest connection wins. This handles reconnects where the new
+        // registration races with the old connection's cleanup (otherwise the
+        // client would be rejected with "role already connected").
+        try {
+          send(existing.ws, { type: 'error', code: 'replaced', message: 'Replaced by a newer connection' });
+        } catch {
+          /* ignore */
+        }
+        try {
+          existing.ws.close();
+        } catch {
+          /* ignore */
+        }
+        if (role === 'host') room.host = undefined;
+        else room.client = undefined;
+        const other = otherPeer(room, role);
+        if (other) send(other.ws, { type: 'peer-left', peerId: existing.id });
       }
 
       peer = { ws, id: randomUUID(), role, sessionId };
@@ -179,14 +195,25 @@ wss.on('connection', (ws) => {
     const room = rooms.get(peer.sessionId);
     if (!room) return;
 
+    let removed = false;
     if (peer.role === 'host') {
-      if (room.host?.id === peer.id) room.host = undefined;
+      if (room.host?.id === peer.id) {
+        room.host = undefined;
+        removed = true;
+      }
     } else {
-      if (room.client?.id === peer.id) room.client = undefined;
+      if (room.client?.id === peer.id) {
+        room.client = undefined;
+        removed = true;
+      }
     }
 
-    const other = otherPeer(room, peer.role);
-    if (other) send(other.ws, { type: 'peer-left', peerId: peer.id });
+    // Only notify the other peer if this peer was actually still in the room
+    // (a replaced peer's late close must not fire a spurious "peer-left").
+    if (removed) {
+      const other = otherPeer(room, peer.role);
+      if (other) send(other.ws, { type: 'peer-left', peerId: peer.id });
+    }
 
     if (!room.host && !room.client) rooms.delete(peer.sessionId);
   });
