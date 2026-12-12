@@ -44,7 +44,13 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
-  injector.start(join(app.getAppPath(), 'resources', 'inject.ps1'));
+  // In dev, inject.ps1 lives in apps/agent/resources/. In a packaged app it is
+  // copied (via electron-builder extraResources) next to the executable, outside
+  // the asar archive, because PowerShell can't read a file inside an asar.
+  const injectScript = app.isPackaged
+    ? join(process.resourcesPath, 'inject.ps1')
+    : join(app.getAppPath(), 'resources', 'inject.ps1');
+  injector.start(injectScript);
 
   ipcMain.handle('config:get', () => ({
     signalingUrl: process.env.SIGNALING_URL ?? 'ws://localhost:8787',

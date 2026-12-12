@@ -121,8 +121,20 @@ Koyeb, Fly.io, or a managed realtime service (Ably, Pusher, Supabase Realtime).
 
 ### 3. Host agent
 
-Run `npm run dev:agent` (or `npm run build:agent` for a packaged build) on the
-Windows PC. The agent must be running and reachable by the signaling server.
+Run `npm run dev:agent` on the Windows PC. To build a double-clickable desktop
+app (no terminal needed):
+
+```powershell
+npm run dist -w @desktop-contr/agent
+```
+
+Output in `apps/agent/release/`:
+- `Desktop Control Host-0.1.0-x64-portable.exe` — portable, double-click to run
+- `Desktop Control Host-Setup-0.1.0-x64.exe` — installer (creates a shortcut)
+
+The packaged app has a **"Signaling server URL"** field in its window (saved for
+next time), since a double-clicked `.exe` doesn't inherit shell environment
+variables. The agent must be running and reachable by the signaling server.
 
 ### 4. NAT traversal / TURN
 

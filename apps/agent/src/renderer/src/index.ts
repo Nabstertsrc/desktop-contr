@@ -7,6 +7,9 @@ const statusEl = document.getElementById('status')!;
 const startBtn = document.getElementById('start') as HTMLButtonElement;
 const minimizeBtn = document.getElementById('minimize') as HTMLButtonElement;
 const previewEl = document.getElementById('preview') as HTMLVideoElement;
+const signalingUrlEl = document.getElementById('signalingUrl') as HTMLInputElement;
+
+const SIGNALING_STORAGE_KEY = 'desktop-contr.signalingUrl';
 
 let session: RemoteSession | null = null;
 let localStream: MediaStream | null = null;
@@ -15,6 +18,16 @@ let reconnectTimer: number | null = null;
 
 const pairingCode = generatePairingCode();
 codeEl.textContent = pairingCode;
+
+// Pre-fill the signaling URL from a saved value, else the environment default.
+window.agent.getConfig().then((cfg) => {
+  const saved = localStorage.getItem(SIGNALING_STORAGE_KEY);
+  signalingUrlEl.value = saved ?? cfg.signalingUrl ?? 'ws://localhost:8787';
+});
+
+function getSignalingUrl(): string {
+  return signalingUrlEl.value.trim() || 'ws://localhost:8787';
+}
 
 function setStatus(text: string): void {
   statusEl.textContent = text;
@@ -44,10 +57,12 @@ function buildIceServers(turn: { urls?: string; username?: string; credential?: 
 
 async function beginSession(stream: MediaStream, layout: DisplayInfo[]): Promise<RemoteSession> {
   const cfg = await window.agent.getConfig();
+  const signalingUrl = getSignalingUrl();
+  localStorage.setItem(SIGNALING_STORAGE_KEY, signalingUrl);
   const s = new RemoteSession(
     'host',
     {
-      signalingUrl: cfg.signalingUrl,
+      signalingUrl,
       sessionId: pairingCode,
       layout,
       iceServers: buildIceServers(cfg.turn),

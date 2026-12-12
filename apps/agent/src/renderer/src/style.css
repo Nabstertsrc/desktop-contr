@@ -88,3 +88,34 @@ button:disabled {
   object-fit: contain;
   margin-top: 8px;
 }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  max-width: 340px;
+  text-align: left;
+  margin-top: 8px;
+}
+
+.field span {
+  color: #8b98a5;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+}
+
+.field input {
+  font: inherit;
+  color: inherit;
+  background: #1c2530;
+  border: 1px solid #263140;
+  border-radius: 8px;
+  padding: 9px 12px;
+  outline: none;
+  width: 100%;
+}
+.field input:focus {
+  border-color: #4f8cff;
+}

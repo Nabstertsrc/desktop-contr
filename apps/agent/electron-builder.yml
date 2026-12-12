@@ -1,0 +1,24 @@
+appId: com.desktopcontr.host
+productName: Desktop Control Host
+directories:
+  output: release
+files:
+  - out/**
+  - package.json
+extraResources:
+  - from: resources/inject.ps1
+    to: inject.ps1
+asar: true
+npmRebuild: false
+win:
+  target:
+    - nsis
+    - portable
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Desktop Control Host
+  artifactName: ${productName}-Setup-${version}-${arch}.${ext}
+portable:
+  artifactName: ${productName}-${version}-${arch}-portable.${ext}

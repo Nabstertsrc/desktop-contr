@@ -2,16 +2,21 @@
   "name": "@desktop-contr/agent",
   "version": "0.1.0",
   "private": true,
+  "description": "Desktop Control host agent — captures the screen and accepts remote control over WebRTC.",
+  "author": "Nabstertsrc",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "preview": "electron-vite preview",
+    "dist": "electron-vite build && electron-builder --win",
+    "dist:dir": "electron-vite build && electron-builder --dir",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
-    "electron": "^31.0.0",
+    "electron": "31.7.7",
+    "electron-builder": "^24.13.3",
     "electron-vite": "^2.3.0",
     "typescript": "^5.4.5",
     "vite": "^5.3.1"
