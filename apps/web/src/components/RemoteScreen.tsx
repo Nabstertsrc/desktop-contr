@@ -118,10 +118,7 @@ export default function RemoteScreen({
     };
   }, []);
 
-  // Auto-open the keyboard when a text input gets focus on the PC.
-  useEffect(() => {
-    if (session.pcEditing) setKeyboardOpen(true);
-  }, [session.pcEditing]);
+  // (Keyboard is opened manually via the ⌨ button only.)
 
   // Auto-hide the overlays after a few seconds of inactivity in fullscreen.
   const poke = useCallback(() => {

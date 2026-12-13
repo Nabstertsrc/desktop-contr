@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 public static class InputApi {
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
-    [DllImport("user32.dll")] public static extern void mouse_event(uint dwFlags, uint dx, uint dy, uint dwData, UIntPtr dwExtraInfo);
+    [DllImport("user32.dll")] public static extern void mouse_event(uint dwFlags, int dx, int dy, int dwData, UIntPtr dwExtraInfo);
     [DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
     [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; }
 }
@@ -54,10 +54,10 @@ while ($null -ne ($line = $reader.ReadLine())) {
                 }
                 'scroll' {
                     if ($null -ne $cmd.dy) {
-                        [InputApi]::mouse_event(0x0800, 0, 0, [uint32]([int]$cmd.dy * 120), [UIntPtr]::Zero)
+                        [InputApi]::mouse_event(0x0800, 0, 0, ([int]$cmd.dy * 120), [UIntPtr]::Zero)
                     }
                     if ($null -ne $cmd.dx) {
-                        [InputApi]::mouse_event(0x1000, 0, 0, [uint32]([int]$cmd.dx * 120), [UIntPtr]::Zero)
+                        [InputApi]::mouse_event(0x1000, 0, 0, ([int]$cmd.dx * 120), [UIntPtr]::Zero)
                     }
                 }
             }
