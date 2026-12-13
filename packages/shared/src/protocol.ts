@@ -121,4 +121,10 @@ export interface LayoutMessage {
   displays: DisplayInfo[];
 }
 
-export type ControlMessage = LayoutMessage;
+/** Host → client: whether a text input is focused on the PC (auto-open keyboard). */
+export interface FocusMessage {
+  kind: 'focus';
+  editing: boolean;
+}
+
+export type ControlMessage = LayoutMessage | FocusMessage;

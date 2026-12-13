@@ -30,6 +30,7 @@ export interface RemoteSessionController {
   remoteStream: MediaStream | null;
   videoTracks: MediaStreamTrack[];
   layout: DisplayInfo[] | null;
+  pcEditing: boolean;
   error: string | null;
   reconnectAttempt: number;
   connect: (sessionId: string) => Promise<void>;
@@ -53,6 +54,7 @@ export function useRemoteSession(): RemoteSessionController {
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
   const [videoTracks, setVideoTracks] = useState<MediaStreamTrack[]>([]);
   const [layout, setLayout] = useState<DisplayInfo[] | null>(null);
+  const [pcEditing, setPcEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reconnectAttempt, setReconnectAttempt] = useState(0);
 
@@ -170,6 +172,7 @@ export function useRemoteSession(): RemoteSessionController {
         },
         onControl: (msg) => {
           if (msg.kind === 'layout') setLayout(msg.displays);
+          else if (msg.kind === 'focus') setPcEditing(msg.editing);
         },
         onDisconnected: () => scheduleReconnect(),
         onSignalingClosed: () => scheduleReconnect(),
@@ -206,6 +209,7 @@ export function useRemoteSession(): RemoteSessionController {
     setLayout(null);
     setError(null);
     setSessionId(null);
+    setPcEditing(false);
     attemptRef.current = 0;
     setReconnectAttempt(0);
     setState('idle');
@@ -267,6 +271,7 @@ export function useRemoteSession(): RemoteSessionController {
     remoteStream,
     videoTracks,
     layout,
+    pcEditing,
     error,
     reconnectAttempt,
     connect,

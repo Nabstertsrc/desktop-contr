@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain, desktopCapturer, screen, powerSaveBlocker, session } from 'electron';
 import { join } from 'node:path';
+import { spawn } from 'node:child_process';
 import { InputInjector } from './inject';
 import type { DisplayInfo, InputEvent } from '@shared/protocol';
 
@@ -10,6 +11,8 @@ export interface CapturableDisplay extends DisplayInfo {
 const injector = new InputInjector();
 const virtualBounds = { minX: 0, minY: 0, width: 1920, height: 1080 };
 let wakeLockId: number | null = null;
+let mainWindow: BrowserWindow | null = null;
+let focusProc: ReturnType<typeof spawn> | null = null;
 
 function computeVirtualBounds(displays: DisplayInfo[]): void {
   if (displays.length === 0) return;
@@ -35,11 +38,43 @@ function createWindow(): void {
       nodeIntegration: false,
     },
   });
+  mainWindow = win;
 
   if (process.env['ELECTRON_RENDERER_URL']) {
     win.loadURL(process.env['ELECTRON_RENDERER_URL']);
   } else {
     win.loadFile(join(__dirname, '../renderer/index.html'));
+  }
+}
+
+function startFocusDetector(): void {
+  const script = app.isPackaged
+    ? join(process.resourcesPath, 'focus-detect.ps1')
+    : join(app.getAppPath(), 'resources', 'focus-detect.ps1');
+  try {
+    focusProc = spawn(
+      'powershell.exe',
+      ['-NoProfile', '-STA', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script],
+      { stdio: ['ignore', 'pipe', 'ignore'] },
+    );
+    let buf = '';
+    focusProc.stdout?.on('data', (d: Buffer) => {
+      buf += d.toString();
+      let idx: number;
+      while ((idx = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, idx).trim();
+        buf = buf.slice(idx + 1);
+        if (line.startsWith('FOCUS:')) {
+          const editing = line === 'FOCUS:edit';
+          mainWindow?.webContents.send('focus:changed', editing);
+        }
+      }
+    });
+    focusProc.on('exit', () => {
+      focusProc = null;
+    });
+  } catch {
+    /* focus detection unavailable */
   }
 }
 
@@ -140,6 +175,7 @@ app.whenReady().then(() => {
   });
 
   createWindow();
+  startFocusDetector();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
@@ -148,5 +184,6 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => {
   injector.stop();
+  focusProc?.kill();
   if (process.platform !== 'darwin') app.quit();
 });

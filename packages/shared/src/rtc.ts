@@ -139,7 +139,7 @@ export class RemoteSession {
         this.dc.onmessage = (ev) => {
           try {
             const msg = JSON.parse(ev.data as string) as ControlMessage;
-            if (msg && msg.kind === 'layout') this.cb.onControl?.(msg);
+            if (msg && (msg.kind === 'layout' || msg.kind === 'focus')) this.cb.onControl?.(msg);
           } catch {
             /* ignore malformed control message */
           }

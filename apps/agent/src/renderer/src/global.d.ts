@@ -18,6 +18,7 @@ export interface AgentApi {
   inject(evt: unknown): void;
   minimize(): void;
   keepAwake(on: boolean): void;
+  onFocusChanged(cb: (editing: boolean) => void): void;
 }
 
 declare global {

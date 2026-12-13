@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RemoteSessionController } from '../hooks/useRemoteSession';
 import DisplayGrid from './DisplayGrid';
 import Trackpad from './Trackpad';
+import ScrollBar from './ScrollBar';
 import ModifierBar from './ModifierBar';
 import Keyboard from './Keyboard';
 
@@ -103,15 +104,24 @@ export default function RemoteScreen({
 
   // Auto-enter fullscreen layout when the phone is tilted to landscape.
   useEffect(() => {
-    const mq = window.matchMedia('(orientation: landscape) and (max-height: 520px)');
+    const isLandscape = () => window.innerWidth > window.innerHeight;
     const onChange = () => {
-      if (mq.matches) setFullscreen(true);
+      if (isLandscape()) setFullscreen(true);
       else setFullscreen(false);
     };
     onChange();
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    window.addEventListener('resize', onChange);
+    window.addEventListener('orientationchange', onChange);
+    return () => {
+      window.removeEventListener('resize', onChange);
+      window.removeEventListener('orientationchange', onChange);
+    };
   }, []);
+
+  // Auto-open the keyboard when a text input gets focus on the PC.
+  useEffect(() => {
+    if (session.pcEditing) setKeyboardOpen(true);
+  }, [session.pcEditing]);
 
   // Auto-hide the overlays after a few seconds of inactivity in fullscreen.
   const poke = useCallback(() => {
@@ -167,6 +177,7 @@ export default function RemoteScreen({
         />
         <audio ref={audioRef} autoPlay playsInline />
         <Trackpad sendInput={session.sendInput} />
+        <ScrollBar sendInput={session.sendInput} />
       </div>
 
       {fullscreen && (

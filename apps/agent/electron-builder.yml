@@ -8,6 +8,8 @@ files:
 extraResources:
   - from: resources/inject.ps1
     to: inject.ps1
+  - from: resources/focus-detect.ps1
+    to: focus-detect.ps1
 asar: true
 npmRebuild: false
 win:

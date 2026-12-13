@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { InputEvent } from '@shared/protocol';
+import { charToKey } from '../lib/keymap';
 
 interface KeyDef {
   label: string;
@@ -29,6 +30,32 @@ export default function ModifierBar({ sendInput }: { sendInput: (e: InputEvent) 
     sendInput({ kind: 'key', action, key: k.label, keyCode: k.keyCode });
   };
 
+  const typeKey = (vk: number, shift: boolean, key: string) => {
+    if (shift) sendInput({ kind: 'key', action: 'down', key: 'Shift', keyCode: 16 });
+    sendInput({ kind: 'key', action: 'down', key, keyCode: vk });
+    sendInput({ kind: 'key', action: 'up', key, keyCode: vk });
+    if (shift) sendInput({ kind: 'key', action: 'up', key: 'Shift', keyCode: 16 });
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      typeKey(8, false, 'Backspace');
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      typeKey(13, false, 'Enter');
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      typeKey(9, false, 'Tab');
+    } else if (e.key.length === 1) {
+      const ck = charToKey(e.key);
+      if (ck) {
+        e.preventDefault();
+        typeKey(ck.vk, ck.shift, e.key);
+      }
+    }
+  };
+
   const submitText = () => {
     if (text.length === 0) return;
     sendInput({ kind: 'text', value: text });
@@ -40,9 +67,16 @@ export default function ModifierBar({ sendInput }: { sendInput: (e: InputEvent) 
       <div className="type-row">
         <input
           value={text}
-          placeholder="Type text…"
+          placeholder="Type live… (paste for long text)"
           onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && submitText()}
+          onKeyDown={onKeyDown}
+          onPaste={(e) => {
+            e.preventDefault();
+            const t = e.clipboardData.getData('text');
+            if (t) {
+              sendInput({ kind: 'text', value: t });
+            }
+          }}
         />
         <button onClick={submitText}>Send</button>
       </div>

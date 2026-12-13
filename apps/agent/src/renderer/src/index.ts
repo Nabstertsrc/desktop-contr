@@ -171,3 +171,10 @@ startBtn.addEventListener('click', async () => {
 });
 
 minimizeBtn.addEventListener('click', () => window.agent.minimize());
+
+// Forward PC text-input focus changes to the client (auto-open keyboard).
+window.agent.onFocusChanged((editing) => {
+  if (session) {
+    session.sendControl({ kind: 'focus', editing });
+  }
+});
