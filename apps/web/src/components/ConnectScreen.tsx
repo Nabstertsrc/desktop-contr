@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { RemoteSessionController } from '../hooks/useRemoteSession';
 
 const SIGNALING_URL = import.meta.env.VITE_SIGNALING_URL ?? 'ws://localhost:8787';
+const DOWNLOAD_URL =
+  import.meta.env.VITE_DOWNLOAD_URL ?? 'https://github.com/Nabstertsrc/desktop-contr/releases/latest';
 
 function httpBase(wsUrl: string): string {
   return wsUrl.replace(/^ws:/, 'http:').replace(/^wss:/, 'https:');
@@ -69,10 +71,18 @@ export default function ConnectScreen({
     <div className="connect">
       <div className="connect-card">
         <div className="logo">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="2" y="4" width="20" height="13" rx="2" />
-            <path d="M8 21h8" />
-            <path d="M12 17v4" />
+          <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#2BA6F2" />
+                <stop offset="1" stopColor="#0A6FC4" />
+              </linearGradient>
+            </defs>
+            <circle cx="256" cy="256" r="250" fill="url(#lg)" />
+            <path d="M150 256 A 106 106 0 0 1 362 256" fill="none" stroke="#fff" strokeWidth="46" strokeLinecap="round" />
+            <path d="M310 212 L 362 232 L 316 262 Z" fill="#fff" />
+            <path d="M362 256 A 106 106 0 0 1 150 256" fill="none" stroke="#fff" strokeWidth="46" strokeLinecap="round" />
+            <path d="M202 300 L 150 280 L 196 250 Z" fill="#fff" />
           </svg>
         </div>
         <h1>Desktop Control</h1>
@@ -105,6 +115,10 @@ export default function ConnectScreen({
         <button className="btn btn-ghost" onClick={() => void wake()}>
           Wake PC
         </button>
+
+        <a className="btn btn-download" href={DOWNLOAD_URL} target="_blank" rel="noreferrer">
+          Download Windows client
+        </a>
 
         {wakeStatus && <p className="wake-status">{wakeStatus}</p>}
         {session.error && <p className="error">{session.error}</p>}

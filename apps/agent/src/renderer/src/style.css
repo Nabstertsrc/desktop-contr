@@ -25,6 +25,17 @@ body {
   min-height: 100vh;
 }
 
+.logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  margin-bottom: 2px;
+}
+.logo svg {
+  width: 100%;
+  height: 100%;
+}
+
 h1 {
   font-size: 20px;
   letter-spacing: -0.3px;
@@ -43,7 +54,7 @@ h1 {
   font-weight: 700;
   letter-spacing: 10px;
   font-variant-numeric: tabular-nums;
-  color: #4f8cff;
+  color: #0e8fe3;
 }
 
 #status {
@@ -72,10 +83,13 @@ button:disabled {
   cursor: default;
 }
 #start {
-  background: #4f8cff;
+  background: #0e8fe3;
   color: #fff;
   border-color: transparent;
   font-weight: 600;
+}
+#start:hover:not(:disabled) {
+  background: #0c7ec8;
 }
 
 #preview {
@@ -117,5 +131,5 @@ button:disabled {
   width: 100%;
 }
 .field input:focus {
-  border-color: #4f8cff;
+  border-color: #0e8fe3;
 }

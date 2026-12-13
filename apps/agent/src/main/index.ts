@@ -30,7 +30,7 @@ function createWindow(): void {
     height: 720,
     minWidth: 320,
     minHeight: 480,
-    title: 'Desktop Control — Host',
+    title: 'Desktop Control',
     backgroundColor: '#0b0f14',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -96,7 +96,7 @@ app.whenReady().then(() => {
   injector.start(injectScript);
 
   ipcMain.handle('config:get', () => ({
-    signalingUrl: process.env.SIGNALING_URL ?? 'ws://localhost:8787',
+    signalingUrl: process.env.SIGNALING_URL ?? 'wss://desktop-contr-signaling.onrender.com',
     turn: {
       urls: process.env.TURN_URLS,
       username: process.env.TURN_USERNAME,

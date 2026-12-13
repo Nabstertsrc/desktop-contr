@@ -9,9 +9,9 @@
   --text: #eef2f7;
   --text-dim: #94a3b4;
   --text-faint: #64748b;
-  --accent: #3b82f6;
-  --accent-strong: #2f6fe0;
-  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent: #0e8fe3;
+  --accent-strong: #0c7ec8;
+  --accent-soft: rgba(14, 143, 227, 0.14);
   --green: #22c55e;
   --danger: #ef4444;
   --radius: 12px;
@@ -61,16 +61,15 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
-  color: #fff;
-  box-shadow: 0 10px 30px rgba(59, 130, 246, 0.35);
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2ba6f2, #0a6fc4);
+  box-shadow: 0 10px 30px rgba(14, 143, 227, 0.35);
 }
 .logo svg {
-  width: 32px;
-  height: 32px;
+  width: 72px;
+  height: 72px;
 }
 
 /* --- Connect screen ------------------------------------------------------ */
@@ -162,6 +161,26 @@ button:disabled {
   border: 1px dashed var(--accent);
   font-size: 14px;
   padding: 11px;
+}
+
+.btn-download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  text-decoration: none;
+  transition: background 0.12s;
+}
+.btn-download:active {
+  background: var(--accent-soft);
 }
 
 .connect-card .error {
