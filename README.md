@@ -143,7 +143,8 @@ Mobile networks and strict NAT often require a TURN relay. See
 [`docs/networking.md`](docs/networking.md) for full walkthroughs:
 
 - **Tailscale / WireGuard** (recommended) — put both devices on a private
-  overlay and STUN suffices; no TURN or open ports needed.
+  overlay and STUN suffices; no TURN or open ports needed. Full setup:
+  [`docs/tailscale.md`](docs/tailscale.md).
 - **Self-hosted coturn** or a **managed relay** (Twilio, Cloudflare Calls,
   Metered.ca) — configure `TURN_URLS` / `TURN_USERNAME` / `TURN_CREDENTIAL`
   (and the `VITE_TURN_*` equivalents for the web client).
