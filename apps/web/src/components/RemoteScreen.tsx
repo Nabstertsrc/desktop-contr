@@ -1,9 +1,68 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RemoteSessionController } from '../hooks/useRemoteSession';
 import DisplayGrid from './DisplayGrid';
 import Trackpad from './Trackpad';
 import ModifierBar from './ModifierBar';
 import Keyboard from './Keyboard';
+
+function SpeakerIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M11 5 6 9H3v6h3l5 4V5z" fill={muted ? 'none' : 'currentColor'} />
+      {muted ? (
+        <>
+          <line x1="16" y1="9" x2="22" y2="15" />
+          <line x1="22" y1="9" x2="16" y2="15" />
+        </>
+      ) : (
+        <>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function KeyboardIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="5" width="20" height="14" rx="2" />
+      <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 13h6" />
+    </svg>
+  );
+}
+
+function FullscreenIcon({ active }: { active: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {active ? (
+        <>
+          <path d="M9 4v3a2 2 0 0 1-2 2H4" />
+          <path d="M15 4v3a2 2 0 0 0 2 2h3" />
+          <path d="M9 20v-3a2 2 0 0 0-2-2H4" />
+          <path d="M15 20v-3a2 2 0 0 1 2-2h3" />
+        </>
+      ) : (
+        <>
+          <path d="M4 9V5a1 1 0 0 1 1-1h4" />
+          <path d="M20 9V5a1 1 0 0 0-1-1h-4" />
+          <path d="M4 15v4a1 1 0 0 0 1 1h4" />
+          <path d="M20 15v4a1 1 0 0 1-1 1h-4" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function DisconnectIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3v8" />
+      <path d="M6.3 6.3a8 8 0 1 0 11.4 0" />
+    </svg>
+  );
+}
 
 export default function RemoteScreen({
   session,
@@ -12,7 +71,10 @@ export default function RemoteScreen({
 }) {
   const [muted, setMuted] = useState(true);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [uiVisible, setUiVisible] = useState(true);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const hideTimer = useRef<number | null>(null);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.srcObject = session.remoteStream;
@@ -22,17 +84,82 @@ export default function RemoteScreen({
     if (audioRef.current) audioRef.current.muted = muted;
   }, [muted]);
 
+  function enterFullscreen() {
+    const el = document.documentElement;
+    if (el.requestFullscreen && !document.fullscreenElement) {
+      el.requestFullscreen().catch(() => {});
+    }
+    setFullscreen(true);
+  }
+
+  function exitFullscreen() {
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+    setFullscreen(false);
+  }
+
+  const toggleFullscreen = () => (fullscreen ? exitFullscreen() : enterFullscreen());
+
+  // Auto-enter fullscreen layout when the phone is tilted to landscape.
+  useEffect(() => {
+    const mq = window.matchMedia('(orientation: landscape) and (max-height: 520px)');
+    const onChange = () => {
+      if (mq.matches) setFullscreen(true);
+      else setFullscreen(false);
+    };
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Auto-hide the overlays after a few seconds of inactivity in fullscreen.
+  const poke = useCallback(() => {
+    setUiVisible(true);
+    if (hideTimer.current) window.clearTimeout(hideTimer.current);
+    if (fullscreen) {
+      hideTimer.current = window.setTimeout(() => setUiVisible(false), 4000);
+    }
+  }, [fullscreen]);
+
+  useEffect(() => {
+    if (!fullscreen) setUiVisible(true);
+    return () => {
+      if (hideTimer.current) window.clearTimeout(hideTimer.current);
+    };
+  }, [fullscreen]);
+
+  const cls = [
+    'remote',
+    fullscreen ? 'fullscreen' : '',
+    fullscreen && !uiVisible ? 'hide-ui' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <div className="remote">
+    <div className={cls}>
       <header className="remote-top">
         <span className="status-dot" />
         <span className="grow">Connected</span>
-        <button onClick={() => setMuted((m) => !m)}>{muted ? 'Unmute' : 'Mute'}</button>
-        <button onClick={() => setKeyboardOpen((k) => !k)}>⌨</button>
-        <button onClick={session.disconnect}>Disconnect</button>
+        <button className={`icon-btn ${muted ? '' : 'on'}`} onClick={() => setMuted((m) => !m)}>
+          <SpeakerIcon muted={muted} />
+          {muted ? 'Unmute' : 'Mute'}
+        </button>
+        <button className={`icon-btn ${keyboardOpen ? 'on' : ''}`} onClick={() => setKeyboardOpen((k) => !k)}>
+          <KeyboardIcon />
+          Keyboard
+        </button>
+        <button className="icon-btn" onClick={toggleFullscreen}>
+          <FullscreenIcon active={fullscreen} />
+        </button>
+        <button className="icon-btn danger" onClick={session.disconnect}>
+          <DisconnectIcon />
+          End
+        </button>
       </header>
 
-      <div className="video-wrap">
+      <div className="video-wrap" onPointerDown={poke} onPointerMove={poke}>
         <DisplayGrid
           stream={session.remoteStream!}
           tracks={session.videoTracks}
@@ -41,6 +168,12 @@ export default function RemoteScreen({
         <audio ref={audioRef} autoPlay playsInline />
         <Trackpad sendInput={session.sendInput} />
       </div>
+
+      {fullscreen && (
+        <button className="float-exit" onClick={toggleFullscreen} aria-label="Exit fullscreen">
+          <FullscreenIcon active />
+        </button>
+      )}
 
       <div className="controls">
         {keyboardOpen && <Keyboard sendInput={session.sendInput} />}

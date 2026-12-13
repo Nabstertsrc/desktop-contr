@@ -42,12 +42,16 @@ export default function ConnectScreen({
   if (session.state === 'reconnecting') {
     return (
       <div className="connect">
-        <h1>Reconnecting…</h1>
-        <p>
-          Attempt {session.reconnectAttempt} · code {session.sessionId ?? ''}
-        </p>
-        <div className="spinner" aria-hidden="true" />
-        <button onClick={session.disconnect}>Cancel</button>
+        <div className="connect-card">
+          <div className="spinner" aria-hidden="true" />
+          <h1>Reconnecting…</h1>
+          <p className="subtitle">
+            Attempt {session.reconnectAttempt} · code {session.sessionId ?? ''}
+          </p>
+          <button className="btn btn-ghost" onClick={session.disconnect}>
+            Cancel
+          </button>
+        </div>
       </div>
     );
   }
@@ -63,33 +67,48 @@ export default function ConnectScreen({
 
   return (
     <div className="connect">
-      <h1>Desktop Control</h1>
-      <p>Enter the pairing code shown on your Windows PC.</p>
-      {session.recentSessionId && session.state === 'idle' && (
+      <div className="connect-card">
+        <div className="logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="2" y="4" width="20" height="13" rx="2" />
+            <path d="M8 21h8" />
+            <path d="M12 17v4" />
+          </svg>
+        </div>
+        <h1>Desktop Control</h1>
+        <p className="subtitle">Enter the pairing code shown on your PC.</p>
+
+        <input
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          value={code}
+          placeholder="000000"
+          autoFocus
+          onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+          onKeyDown={(e) => e.key === 'Enter' && connect()}
+        />
+
         <button
-          className="recent"
-          onClick={() => void session.connect(session.recentSessionId!)}
+          className="btn btn-primary"
+          disabled={code.length < 4 || session.state === 'connecting'}
+          onClick={connect}
         >
-          Reconnect to {session.recentSessionId}
+          {session.state === 'connecting' ? 'Connecting…' : 'Connect'}
         </button>
-      )}
-      <input
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        value={code}
-        placeholder="000000"
-        autoFocus
-        onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-        onKeyDown={(e) => e.key === 'Enter' && connect()}
-      />
-      <button disabled={code.length < 4 || session.state === 'connecting'} onClick={connect}>
-        {session.state === 'connecting' ? 'Connecting…' : 'Connect'}
-      </button>
-      <button className="wake" onClick={() => void wake()}>
-        Wake PC
-      </button>
-      {wakeStatus && <p className="wake-status">{wakeStatus}</p>}
-      {session.error && <p className="error">{session.error}</p>}
+
+        {session.recentSessionId && session.state === 'idle' && (
+          <button className="btn btn-dashed" onClick={() => void session.connect(session.recentSessionId!)}>
+            Reconnect to {session.recentSessionId}
+          </button>
+        )}
+
+        <button className="btn btn-ghost" onClick={() => void wake()}>
+          Wake PC
+        </button>
+
+        {wakeStatus && <p className="wake-status">{wakeStatus}</p>}
+        {session.error && <p className="error">{session.error}</p>}
+      </div>
     </div>
   );
 }

@@ -1,13 +1,22 @@
 :root {
   color-scheme: dark;
-  --bg: #0b0f14;
-  --panel: #141b24;
-  --panel-2: #1c2530;
-  --border: #263140;
-  --text: #e6edf3;
-  --text-dim: #8b98a5;
-  --accent: #4f8cff;
-  --danger: #ff5c5c;
+  --bg: #0a0e14;
+  --surface: #111823;
+  --surface-2: #182231;
+  --surface-3: #203047;
+  --border: #233043;
+  --border-soft: #1a2433;
+  --text: #eef2f7;
+  --text-dim: #94a3b4;
+  --text-faint: #64748b;
+  --accent: #3b82f6;
+  --accent-strong: #2f6fe0;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --green: #22c55e;
+  --danger: #ef4444;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
 }
 
 * {
@@ -37,84 +46,129 @@ button {
   font: inherit;
   color: inherit;
   border: none;
-  background: var(--panel-2);
+  background: none;
   cursor: pointer;
   touch-action: manipulation;
 }
 button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
 }
 
-/* --- Connect screen ----------------------------------------------------- */
+/* --- Logo ---------------------------------------------------------------- */
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(59, 130, 246, 0.35);
+}
+.logo svg {
+  width: 32px;
+  height: 32px;
+}
+
+/* --- Connect screen ------------------------------------------------------ */
 
 .connect {
   height: 100%;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
   padding: 24px;
+}
+
+.connect-card {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
   text-align: center;
+  padding: 32px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
 }
 
-.connect h1 {
-  font-size: 28px;
-  letter-spacing: -0.5px;
+.connect-card h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
 }
 
-.connect p {
+.connect-card .subtitle {
   color: var(--text-dim);
   font-size: 14px;
-  max-width: 280px;
+  line-height: 1.5;
+  margin-top: -4px;
 }
 
-.connect input {
-  width: 220px;
-  padding: 14px;
-  font-size: 28px;
+.connect-card input {
+  width: 100%;
+  padding: 15px;
+  font-size: 26px;
   letter-spacing: 8px;
   text-align: center;
-  background: var(--panel);
+  background: var(--surface-2);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius);
   outline: none;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.connect input:focus {
+.connect-card input:focus {
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-.connect button {
-  width: 220px;
+.btn {
+  width: 100%;
   padding: 14px;
   font-size: 16px;
   font-weight: 600;
-  border-radius: 12px;
+  border-radius: var(--radius);
+  transition: transform 0.05s, opacity 0.15s;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
   background: var(--accent);
   color: #fff;
 }
-
-.connect .error {
-  color: var(--danger);
-  font-size: 13px;
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-strong);
 }
 
-.connect button.wake {
-  background: var(--panel-2);
+.btn-ghost {
+  background: var(--surface-2);
   color: var(--text-dim);
   border: 1px solid var(--border);
 }
 
-.connect button.recent {
+.btn-dashed {
   background: transparent;
   color: var(--accent);
   border: 1px dashed var(--accent);
   font-size: 14px;
+  padding: 11px;
 }
 
-.connect .wake-status {
+.connect-card .error {
+  color: var(--danger);
+  font-size: 13px;
+}
+.connect-card .wake-status {
   color: var(--text-dim);
   font-size: 12px;
 }
@@ -134,21 +188,23 @@ button:disabled {
   }
 }
 
-/* --- Remote screen ------------------------------------------------------ */
+/* --- Remote screen ------------------------------------------------------- */
 
 .remote {
   height: 100%;
   display: flex;
   flex-direction: column;
+  position: relative;
+  background: #000;
 }
 
 .remote-top {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 10px 12px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-soft);
   font-size: 14px;
 }
 
@@ -160,15 +216,38 @@ button:disabled {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #2ecc71;
-  box-shadow: 0 0 8px #2ecc71;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  margin: 0 4px 0 2px;
 }
 
-.remote-top button {
-  padding: 8px 12px;
-  border-radius: 8px;
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  border-radius: 10px;
   font-size: 13px;
+  font-weight: 500;
   border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-dim);
+  transition: background 0.12s, color 0.12s;
+}
+.icon-btn:active {
+  background: var(--surface-3);
+}
+.icon-btn.on {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.icon-btn.danger {
+  color: var(--danger);
+}
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
 }
 
 .video-wrap {
@@ -212,23 +291,83 @@ button:disabled {
 
 .trackpad-hint {
   position: absolute;
-  bottom: 12px;
+  bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 6px 12px;
+  padding: 6px 14px;
   background: rgba(0, 0, 0, 0.55);
-  color: #cfd8e0;
+  color: #cbd5e1;
   border-radius: 999px;
   font-size: 11px;
   pointer-events: none;
   white-space: nowrap;
+  backdrop-filter: blur(4px);
 }
 
-/* --- Controls ----------------------------------------------------------- */
+/* --- Fullscreen / landscape --------------------------------------------- */
+
+.remote.fullscreen .video-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.remote.fullscreen .remote-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: linear-gradient(rgba(8, 12, 18, 0.85), rgba(8, 12, 18, 0));
+  border-bottom: none;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  transition: opacity 0.2s;
+}
+
+.remote.fullscreen .controls {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: linear-gradient(rgba(8, 12, 18, 0), rgba(8, 12, 18, 0.9));
+  border-top: none;
+  transition: opacity 0.2s;
+}
+
+.remote.fullscreen.hide-ui .remote-top,
+.remote.fullscreen.hide-ui .controls,
+.remote.fullscreen.hide-ui .trackpad-hint {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.float-exit {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  right: 12px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(17, 24, 35, 0.8);
+  border: 1px solid var(--border);
+  color: var(--text);
+  backdrop-filter: blur(6px);
+}
+.float-exit svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* --- Controls ------------------------------------------------------------ */
 
 .controls {
-  background: var(--panel);
-  border-top: 1px solid var(--border);
+  background: var(--surface);
+  border-top: 1px solid var(--border-soft);
   padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
@@ -242,10 +381,10 @@ button:disabled {
 .type-row input {
   flex: 1;
   padding: 10px 12px;
-  background: var(--panel-2);
+  background: var(--surface-2);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   outline: none;
   font-size: 14px;
   user-select: text;
@@ -255,7 +394,7 @@ button:disabled {
 }
 .type-row button {
   padding: 0 14px;
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--accent);
   color: #fff;
   font-weight: 600;
@@ -269,26 +408,33 @@ button:disabled {
 
 .modifier-bar button {
   padding: 10px 0;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 13px;
+  font-weight: 500;
   border: 1px solid var(--border);
-  background: var(--panel-2);
+  background: var(--surface-2);
+  color: var(--text-dim);
   touch-action: none;
   -webkit-user-select: none;
 }
 .modifier-bar button:active {
   background: var(--accent);
   color: #fff;
+  border-color: var(--accent);
+}
+.modifier-bar button.right-click {
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.35);
 }
 
-/* --- On-screen keyboard ------------------------------------------------- */
+/* --- On-screen keyboard -------------------------------------------------- */
 
 .keyboard {
   display: flex;
   flex-direction: column;
   gap: 5px;
   padding: 4px 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-soft);
 }
 
 .kb-row {
@@ -300,10 +446,11 @@ button:disabled {
   flex: 1;
   height: 40px;
   min-width: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 15px;
   border: 1px solid var(--border);
-  background: var(--panel-2);
+  background: var(--surface-2);
+  color: var(--text);
   touch-action: none;
   -webkit-user-select: none;
 }
@@ -313,9 +460,9 @@ button:disabled {
 }
 
 .kb-action {
-  background: #222c38;
+  background: var(--surface-3);
   font-size: 13px;
-  color: #aeb9c4;
+  color: var(--text-dim);
 }
 
 .kb-space {
@@ -325,9 +472,38 @@ button:disabled {
 .kb-layer {
   flex: 1.4;
   font-weight: 600;
+  color: var(--accent);
 }
 
 .kb-active {
   background: var(--accent);
   color: #fff;
+}
+
+/* --- Landscape media query (auto fullscreen layout) ---------------------- */
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .remote:not(.fullscreen) .video-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+  }
+  .remote:not(.fullscreen) .remote-top {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    background: linear-gradient(rgba(8, 12, 18, 0.85), rgba(8, 12, 18, 0));
+    border-bottom: none;
+  }
+  .remote:not(.fullscreen) .controls {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    background: linear-gradient(rgba(8, 12, 18, 0), rgba(8, 12, 18, 0.9));
+    border-top: none;
+  }
 }
