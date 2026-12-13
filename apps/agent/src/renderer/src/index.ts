@@ -21,12 +21,15 @@ codeEl.textContent = pairingCode;
 
 // Pre-fill the signaling URL from a saved value, else the environment default.
 window.agent.getConfig().then((cfg) => {
+  const DEFAULT = cfg.signalingUrl ?? 'wss://desktop-contr-signaling.onrender.com';
   const saved = localStorage.getItem(SIGNALING_STORAGE_KEY);
-  signalingUrlEl.value = saved ?? cfg.signalingUrl ?? 'ws://localhost:8787';
+  // Ignore a previously-saved localhost default.
+  const validSaved = saved && saved !== 'ws://localhost:8787' ? saved : null;
+  signalingUrlEl.value = validSaved ?? DEFAULT;
 });
 
 function getSignalingUrl(): string {
-  return signalingUrlEl.value.trim() || 'ws://localhost:8787';
+  return signalingUrlEl.value.trim() || 'wss://desktop-contr-signaling.onrender.com';
 }
 
 function setStatus(text: string): void {
