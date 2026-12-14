@@ -8,8 +8,20 @@ const startBtn = document.getElementById('start') as HTMLButtonElement;
 const minimizeBtn = document.getElementById('minimize') as HTMLButtonElement;
 const previewEl = document.getElementById('preview') as HTMLVideoElement;
 const signalingUrlEl = document.getElementById('signalingUrl') as HTMLInputElement;
+const qualityEl = document.getElementById('quality') as HTMLSelectElement;
 
 const SIGNALING_STORAGE_KEY = 'desktop-contr.signalingUrl';
+const QUALITY_STORAGE_KEY = 'desktop-contr.quality';
+
+const QUALITY_PRESETS = {
+  low: { fps: 15, bitrate: 1500, maxHeight: 720 },
+  balanced: { fps: 24, bitrate: 3000, maxHeight: 1080 },
+  high: { fps: 30, bitrate: 6000, maxHeight: 1440 },
+} as const;
+
+type Quality = keyof typeof QUALITY_PRESETS;
+
+let quality: Quality = 'balanced';
 
 let session: RemoteSession | null = null;
 let localStream: MediaStream | null = null;
@@ -20,15 +32,21 @@ const pairingCode = generatePairingCode();
 codeEl.textContent = pairingCode;
 
 // Pre-fill the signaling URL from a saved value, else the environment default.
-let captureFps = 30;
-
 window.agent.getConfig().then((cfg) => {
   const DEFAULT = cfg.signalingUrl ?? 'wss://desktop-contr-signaling.onrender.com';
   const saved = localStorage.getItem(SIGNALING_STORAGE_KEY);
   // Ignore a previously-saved localhost default.
   const validSaved = saved && saved !== 'ws://localhost:8787' ? saved : null;
   signalingUrlEl.value = validSaved ?? DEFAULT;
-  captureFps = cfg.captureFps ?? 30;
+
+  const savedQuality = localStorage.getItem(QUALITY_STORAGE_KEY) as Quality | null;
+  quality = savedQuality && savedQuality in QUALITY_PRESETS ? savedQuality : 'balanced';
+  qualityEl.value = quality;
+});
+
+qualityEl.addEventListener('change', () => {
+  quality = qualityEl.value as Quality;
+  localStorage.setItem(QUALITY_STORAGE_KEY, quality);
 });
 
 function getSignalingUrl(): string {
@@ -40,15 +58,19 @@ function setStatus(text: string): void {
 }
 
 async function captureDisplay(id: string, width: number, height: number): Promise<MediaStream> {
-  console.log(`[renderer] getUserMedia for display id=${id} ${width}x${height}`);
+  const preset = QUALITY_PRESETS[quality];
+  const scale = Math.min(1, preset.maxHeight / height);
+  const w = Math.round(width * scale);
+  const h = Math.round(height * scale);
+  console.log(`[renderer] getUserMedia for display id=${id} ${w}x${h} @${preset.fps}fps`);
   return navigator.mediaDevices.getUserMedia({
     video: {
       mandatory: {
         chromeMediaSource: 'desktop',
         chromeMediaSourceId: id,
-        maxWidth: width,
-        maxHeight: height,
-        maxFrameRate: captureFps,
+        maxWidth: w,
+        maxHeight: h,
+        maxFrameRate: preset.fps,
       },
     },
   } as unknown as MediaStreamConstraints);
@@ -73,7 +95,7 @@ async function beginSession(stream: MediaStream, layout: DisplayInfo[]): Promise
       sessionId: pairingCode,
       layout,
       iceServers: buildIceServers(cfg.turn),
-      maxBitrateKbps: cfg.maxBitrateKbps ?? 4000,
+      maxBitrateKbps: QUALITY_PRESETS[quality].bitrate,
     },
     {
       onInput: (evt) => window.agent.inject(evt),

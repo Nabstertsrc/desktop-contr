@@ -34,6 +34,14 @@
       </div>
       <video id="preview" autoplay muted playsinline></video>
       <label class="field">
+        <span>Quality</span>
+        <select id="quality">
+          <option value="low">Low latency (gaming)</option>
+          <option value="balanced" selected>Balanced</option>
+          <option value="high">High quality</option>
+        </select>
+      </label>
+      <label class="field">
         <span>Signaling server URL</span>
         <input
           id="signalingUrl"
