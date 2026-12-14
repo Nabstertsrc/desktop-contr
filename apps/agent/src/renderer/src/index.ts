@@ -181,3 +181,10 @@ window.agent.onFocusChanged((editing) => {
     session.sendControl({ kind: 'focus', editing });
   }
 });
+
+// Forward fullscreen (game) detection to the client (auto-switch to gamepad).
+window.agent.onGameChanged((active) => {
+  if (session) {
+    session.sendControl({ kind: 'game', active });
+  }
+});

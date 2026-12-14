@@ -11,6 +11,12 @@ extraResources:
     to: inject.ps1
   - from: resources/focus-detect.ps1
     to: focus-detect.ps1
+  - from: resources/fullscreen-detect.ps1
+    to: fullscreen-detect.ps1
+  - from: resources/vigem.ps1
+    to: vigem.ps1
+  - from: resources/ViGEmClient.dll
+    to: ViGEmClient.dll
 asar: true
 npmRebuild: false
 win:

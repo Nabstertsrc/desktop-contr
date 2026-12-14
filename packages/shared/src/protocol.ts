@@ -102,7 +102,44 @@ export interface TextInput {
   value: string;
 }
 
-export type InputEvent = MouseInput | KeyInput | TextInput;
+/** Virtual gamepad button names (mapped to XInput on the host). */
+export type GamepadButton =
+  | 'a' | 'b' | 'x' | 'y'
+  | 'up' | 'down' | 'left' | 'right'
+  | 'lb' | 'rb' | 'back' | 'start' | 'ls' | 'rs' | 'guide';
+
+export interface GamepadButtonInput {
+  kind: 'gamepad';
+  action: 'down' | 'up';
+  button: GamepadButton;
+}
+
+/** Left-stick analog value, -1..1 (0 = centered). */
+export interface GamepadStickInput {
+  kind: 'stick';
+  x: number;
+  y: number;
+}
+
+export interface GamepadTriggerInput {
+  kind: 'trigger';
+  trigger: 'left' | 'right';
+  value: number; // 0..1
+}
+
+/** Releases all gamepad buttons and centers the sticks. */
+export interface GamepadResetInput {
+  kind: 'reset';
+}
+
+export type InputEvent =
+  | MouseInput
+  | KeyInput
+  | TextInput
+  | GamepadButtonInput
+  | GamepadStickInput
+  | GamepadTriggerInput
+  | GamepadResetInput;
 
 // --- Host → client control messages over the data channel -----------------
 
@@ -127,4 +164,10 @@ export interface FocusMessage {
   editing: boolean;
 }
 
-export type ControlMessage = LayoutMessage | FocusMessage;
+/** Host → client: whether a fullscreen app (game) is active, to auto-switch UI. */
+export interface GameModeMessage {
+  kind: 'game';
+  active: boolean;
+}
+
+export type ControlMessage = LayoutMessage | FocusMessage | GameModeMessage;

@@ -19,6 +19,7 @@ export interface AgentApi {
   minimize(): void;
   keepAwake(on: boolean): void;
   onFocusChanged(cb: (editing: boolean) => void): void;
+  onGameChanged(cb: (active: boolean) => void): void;
 }
 
 declare global {

@@ -5,6 +5,7 @@ import Trackpad from './Trackpad';
 import ScrollBar from './ScrollBar';
 import ModifierBar from './ModifierBar';
 import Keyboard from './Keyboard';
+import Gamepad from './Gamepad';
 
 function SpeakerIcon({ muted }: { muted: boolean }) {
   return (
@@ -72,6 +73,7 @@ export default function RemoteScreen({
 }) {
   const [muted, setMuted] = useState(true);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const [gamepadMode, setGamepadMode] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [uiVisible, setUiVisible] = useState(true);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -120,6 +122,11 @@ export default function RemoteScreen({
 
   // (Keyboard is opened manually via the ⌨ button only.)
 
+  // Auto-switch to the gamepad when the host detects a fullscreen app (game).
+  useEffect(() => {
+    setGamepadMode(session.pcGame);
+  }, [session.pcGame]);
+
   // Auto-hide the overlays after a few seconds of inactivity in fullscreen.
   const poke = useCallback(() => {
     setUiVisible(true);
@@ -157,6 +164,10 @@ export default function RemoteScreen({
           <KeyboardIcon />
           Keyboard
         </button>
+        <button className={`icon-btn ${gamepadMode ? 'on' : ''}`} onClick={() => setGamepadMode((m) => !m)}>
+          <KeyboardIcon />
+          Gamepad
+        </button>
         <button className="icon-btn" onClick={toggleFullscreen}>
           <FullscreenIcon active={fullscreen} />
         </button>
@@ -173,7 +184,11 @@ export default function RemoteScreen({
           layout={session.layout}
         />
         <audio ref={audioRef} autoPlay playsInline />
-        <Trackpad sendInput={session.sendInput} />
+        {gamepadMode ? (
+          <Gamepad sendInput={session.sendInput} />
+        ) : (
+          <Trackpad sendInput={session.sendInput} />
+        )}
         <ScrollBar sendInput={session.sendInput} />
       </div>
 

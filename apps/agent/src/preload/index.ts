@@ -9,4 +9,7 @@ contextBridge.exposeInMainWorld('agent', {
   onFocusChanged: (cb: (editing: boolean) => void) => {
     ipcRenderer.on('focus:changed', (_event, editing: boolean) => cb(editing));
   },
+  onGameChanged: (cb: (active: boolean) => void) => {
+    ipcRenderer.on('game:changed', (_event, active: boolean) => cb(active));
+  },
 });

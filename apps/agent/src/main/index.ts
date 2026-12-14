@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, desktopCapturer, screen, powerSaveBlocker,
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { InputInjector } from './inject';
+import { GamepadInjector } from './gamepad';
 import type { DisplayInfo, InputEvent } from '@shared/protocol';
 
 export interface CapturableDisplay extends DisplayInfo {
@@ -9,10 +10,12 @@ export interface CapturableDisplay extends DisplayInfo {
 }
 
 const injector = new InputInjector();
+const gamepad = new GamepadInjector();
 const virtualBounds = { minX: 0, minY: 0, width: 1920, height: 1080 };
 let wakeLockId: number | null = null;
 let mainWindow: BrowserWindow | null = null;
 let focusProc: ReturnType<typeof spawn> | null = null;
+let fullscreenProc: ReturnType<typeof spawn> | null = null;
 
 function computeVirtualBounds(displays: DisplayInfo[]): void {
   if (displays.length === 0) return;
@@ -78,6 +81,37 @@ function startFocusDetector(): void {
   }
 }
 
+function startFullscreenDetector(): void {
+  const script = app.isPackaged
+    ? join(process.resourcesPath, 'fullscreen-detect.ps1')
+    : join(app.getAppPath(), 'resources', 'fullscreen-detect.ps1');
+  try {
+    fullscreenProc = spawn(
+      'powershell.exe',
+      ['-NoProfile', '-STA', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script],
+      { stdio: ['ignore', 'pipe', 'ignore'] },
+    );
+    let buf = '';
+    fullscreenProc.stdout?.on('data', (d: Buffer) => {
+      buf += d.toString();
+      let idx: number;
+      while ((idx = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, idx).trim();
+        buf = buf.slice(idx + 1);
+        if (line.startsWith('FULLSCREEN:')) {
+          const active = line === 'FULLSCREEN:yes';
+          mainWindow?.webContents.send('game:changed', active);
+        }
+      }
+    });
+    fullscreenProc.on('exit', () => {
+      fullscreenProc = null;
+    });
+  } catch {
+    /* fullscreen detection unavailable */
+  }
+}
+
 app.whenReady().then(() => {
   // Grant media/screen-capture permissions so the renderer's getUserMedia
   // (desktop capture) isn't silently denied/hung in a packaged app.
@@ -94,6 +128,12 @@ app.whenReady().then(() => {
     ? join(process.resourcesPath, 'inject.ps1')
     : join(app.getAppPath(), 'resources', 'inject.ps1');
   injector.start(injectScript);
+
+  const vigemScript = app.isPackaged
+    ? join(process.resourcesPath, 'vigem.ps1')
+    : join(app.getAppPath(), 'resources', 'vigem.ps1');
+  const vigemDllDir = app.isPackaged ? process.resourcesPath : join(app.getAppPath(), 'resources');
+  gamepad.start(vigemScript, vigemDllDir);
 
   ipcMain.handle('config:get', () => ({
     signalingUrl: process.env.SIGNALING_URL ?? 'wss://desktop-contr-signaling.onrender.com',
@@ -145,6 +185,12 @@ app.whenReady().then(() => {
   });
 
   ipcMain.on('input:inject', (_event, evt: InputEvent) => {
+    // Route gamepad events to the ViGEm virtual controller, everything else
+    // to the mouse/keyboard injector.
+    if (evt.kind === 'gamepad' || evt.kind === 'stick' || evt.kind === 'trigger' || evt.kind === 'reset') {
+      gamepad.send(evt);
+      return;
+    }
     if (evt.kind === 'mouse' && evt.action === 'move') {
       if (typeof evt.dx === 'number' || typeof evt.dy === 'number') {
         // Relative move — pass pixel deltas straight through.
@@ -176,6 +222,7 @@ app.whenReady().then(() => {
 
   createWindow();
   startFocusDetector();
+  startFullscreenDetector();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
@@ -184,6 +231,8 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => {
   injector.stop();
+  gamepad.stop();
   focusProc?.kill();
+  fullscreenProc?.kill();
   if (process.platform !== 'darwin') app.quit();
 });

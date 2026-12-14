@@ -386,6 +386,117 @@ button:disabled {
   }
 }
 
+/* --- Gamepad ------------------------------------------------------------- */
+
+.gamepad {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.pad-btn {
+  pointer-events: auto;
+  touch-action: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(17, 24, 35, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+  width: 56px;
+  height: 56px;
+  backdrop-filter: blur(3px);
+}
+.pad-btn:active {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.gp-dpad {
+  position: absolute;
+  left: 7%;
+  bottom: 9%;
+  width: 168px;
+  height: 168px;
+  pointer-events: none;
+}
+.dpad {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+}
+.dpad-up { top: 0; left: 50%; transform: translateX(-50%); }
+.dpad-down { bottom: 0; left: 50%; transform: translateX(-50%); }
+.dpad-left { left: 0; top: 50%; transform: translateY(-50%); }
+.dpad-right { right: 0; top: 50%; transform: translateY(-50%); }
+
+.gp-abxy {
+  position: absolute;
+  right: 7%;
+  bottom: 9%;
+  width: 168px;
+  height: 168px;
+  pointer-events: none;
+}
+.face {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  font-size: 20px;
+}
+.face-y { top: 0; left: 50%; transform: translateX(-50%); background: rgba(234, 179, 8, 0.6); }
+.face-a { bottom: 0; left: 50%; transform: translateX(-50%); background: rgba(34, 197, 94, 0.6); }
+.face-x { left: 0; top: 50%; transform: translateY(-50%); background: rgba(59, 130, 246, 0.6); }
+.face-b { right: 0; top: 50%; transform: translateY(-50%); background: rgba(239, 68, 68, 0.6); }
+.face:active { filter: brightness(1.4); }
+
+.gp-bumpers {
+  position: absolute;
+  top: 11%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 13%;
+  pointer-events: none;
+}
+.bumper {
+  border-radius: 999px;
+  width: 74px;
+  height: 40px;
+  font-size: 13px;
+}
+
+.gp-middle {
+  position: absolute;
+  top: 33%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  pointer-events: none;
+}
+.pill {
+  border-radius: 999px;
+  width: auto;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.pill.tilt.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
 /* --- Fullscreen / landscape --------------------------------------------- */
 
 .remote.fullscreen .video-wrap {
