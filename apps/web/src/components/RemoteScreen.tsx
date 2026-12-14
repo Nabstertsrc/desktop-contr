@@ -197,6 +197,9 @@ export default function RemoteScreen({
           <Trackpad sendInput={session.sendInput} />
         )}
         {!gamepadMode && <ScrollBar sendInput={session.sendInput} />}
+        {session.pcGame && (
+          <div className="capture-paused">Capture paused — watch your PC screen</div>
+        )}
       </div>
 
       {gamepadMode && (

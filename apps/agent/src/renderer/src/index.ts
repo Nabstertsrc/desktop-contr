@@ -201,8 +201,12 @@ startBtn.addEventListener('click', async () => {
 
 minimizeBtn.addEventListener('click', () => window.agent.minimize());
 
-// Forward fullscreen (game) detection to the client (auto-switch to gamepad).
+// Forward fullscreen (game) detection to the client (auto-switch to gamepad),
+// and pause the screen capture to free the GPU while a game is open.
 window.agent.onGameChanged((active) => {
+  localStream?.getVideoTracks().forEach((t) => {
+    t.enabled = !active;
+  });
   if (session) {
     session.sendControl({ kind: 'game', active });
   }

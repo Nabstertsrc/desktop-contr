@@ -497,6 +497,22 @@ button:disabled {
   border-color: var(--accent);
 }
 
+.capture-paused {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 6px 14px;
+  background: rgba(239, 68, 68, 0.85);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
 /* --- Fullscreen / landscape --------------------------------------------- */
 
 .remote.fullscreen .video-wrap {
