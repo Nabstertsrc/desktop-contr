@@ -20,12 +20,15 @@ const pairingCode = generatePairingCode();
 codeEl.textContent = pairingCode;
 
 // Pre-fill the signaling URL from a saved value, else the environment default.
+let captureFps = 30;
+
 window.agent.getConfig().then((cfg) => {
   const DEFAULT = cfg.signalingUrl ?? 'wss://desktop-contr-signaling.onrender.com';
   const saved = localStorage.getItem(SIGNALING_STORAGE_KEY);
   // Ignore a previously-saved localhost default.
   const validSaved = saved && saved !== 'ws://localhost:8787' ? saved : null;
   signalingUrlEl.value = validSaved ?? DEFAULT;
+  captureFps = cfg.captureFps ?? 30;
 });
 
 function getSignalingUrl(): string {
@@ -45,7 +48,7 @@ async function captureDisplay(id: string, width: number, height: number): Promis
         chromeMediaSourceId: id,
         maxWidth: width,
         maxHeight: height,
-        maxFrameRate: 30,
+        maxFrameRate: captureFps,
       },
     },
   } as unknown as MediaStreamConstraints);
@@ -70,6 +73,7 @@ async function beginSession(stream: MediaStream, layout: DisplayInfo[]): Promise
       sessionId: pairingCode,
       layout,
       iceServers: buildIceServers(cfg.turn),
+      maxBitrateKbps: cfg.maxBitrateKbps ?? 4000,
     },
     {
       onInput: (evt) => window.agent.inject(evt),
@@ -174,13 +178,6 @@ startBtn.addEventListener('click', async () => {
 });
 
 minimizeBtn.addEventListener('click', () => window.agent.minimize());
-
-// Forward PC text-input focus changes to the client (auto-open keyboard).
-window.agent.onFocusChanged((editing) => {
-  if (session) {
-    session.sendControl({ kind: 'focus', editing });
-  }
-});
 
 // Forward fullscreen (game) detection to the client (auto-switch to gamepad).
 window.agent.onGameChanged((active) => {

@@ -14,7 +14,6 @@ const gamepad = new GamepadInjector();
 const virtualBounds = { minX: 0, minY: 0, width: 1920, height: 1080 };
 let wakeLockId: number | null = null;
 let mainWindow: BrowserWindow | null = null;
-let focusProc: ReturnType<typeof spawn> | null = null;
 let fullscreenProc: ReturnType<typeof spawn> | null = null;
 
 function computeVirtualBounds(displays: DisplayInfo[]): void {
@@ -47,37 +46,6 @@ function createWindow(): void {
     win.loadURL(process.env['ELECTRON_RENDERER_URL']);
   } else {
     win.loadFile(join(__dirname, '../renderer/index.html'));
-  }
-}
-
-function startFocusDetector(): void {
-  const script = app.isPackaged
-    ? join(process.resourcesPath, 'focus-detect.ps1')
-    : join(app.getAppPath(), 'resources', 'focus-detect.ps1');
-  try {
-    focusProc = spawn(
-      'powershell.exe',
-      ['-NoProfile', '-STA', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script],
-      { stdio: ['ignore', 'pipe', 'ignore'] },
-    );
-    let buf = '';
-    focusProc.stdout?.on('data', (d: Buffer) => {
-      buf += d.toString();
-      let idx: number;
-      while ((idx = buf.indexOf('\n')) >= 0) {
-        const line = buf.slice(0, idx).trim();
-        buf = buf.slice(idx + 1);
-        if (line.startsWith('FOCUS:')) {
-          const editing = line === 'FOCUS:edit';
-          mainWindow?.webContents.send('focus:changed', editing);
-        }
-      }
-    });
-    focusProc.on('exit', () => {
-      focusProc = null;
-    });
-  } catch {
-    /* focus detection unavailable */
   }
 }
 
@@ -137,6 +105,8 @@ app.whenReady().then(() => {
 
   ipcMain.handle('config:get', () => ({
     signalingUrl: process.env.SIGNALING_URL ?? 'wss://desktop-contr-signaling.onrender.com',
+    captureFps: Number(process.env.CAPTURE_FPS ?? 30),
+    maxBitrateKbps: Number(process.env.VIDEO_BITRATE_KBPS ?? 4000),
     turn: {
       urls: process.env.TURN_URLS,
       username: process.env.TURN_USERNAME,
@@ -221,7 +191,6 @@ app.whenReady().then(() => {
   });
 
   createWindow();
-  startFocusDetector();
   startFullscreenDetector();
 
   app.on('activate', () => {
@@ -232,7 +201,6 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => {
   injector.stop();
   gamepad.stop();
-  focusProc?.kill();
   fullscreenProc?.kill();
   if (process.platform !== 'darwin') app.quit();
 });

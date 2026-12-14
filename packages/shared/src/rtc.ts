@@ -8,6 +8,8 @@ export interface SessionOpts {
   iceServers?: RTCIceServer[];
   /** Host only: display layout, sent to the client once the channel opens. */
   layout?: DisplayInfo[];
+  /** Host only: cap the outgoing video bitrate (kbps) to cut network/CPU load. */
+  maxBitrateKbps?: number;
 }
 
 export interface SessionCallbacks {
@@ -106,7 +108,10 @@ export class RemoteSession {
       if (this.closed) return;
       const state = this.pc!.connectionState;
       this.cb.onStateChange?.(state);
-      if (state === 'connected') this.cb.onConnected?.();
+      if (state === 'connected') {
+        this.applyBitrateCap();
+        this.cb.onConnected?.();
+      }
       if (state === 'failed' || state === 'closed') {
         this.cb.onDisconnected?.();
       }
@@ -192,6 +197,26 @@ export class RemoteSession {
       }
     }
     this.pendingCandidates = [];
+  }
+
+  /** Cap the outgoing video bitrate to reduce network + encoding load. */
+  private applyBitrateCap(): void {
+    if (!this.pc || !this.opts.maxBitrateKbps) return;
+    for (const sender of this.pc.getSenders()) {
+      if (sender.track?.kind !== 'video') continue;
+      try {
+        const params = sender.getParameters();
+        if (params.encodings && params.encodings.length > 0) {
+          params.encodings = params.encodings.map((e) => ({
+            ...e,
+            maxBitrate: this.opts.maxBitrateKbps! * 1000,
+          }));
+          void sender.setParameters(params).catch(() => {});
+        }
+      } catch {
+        /* bitrate cap unsupported; ignore */
+      }
+    }
   }
 
   private teardownPeer(): void {

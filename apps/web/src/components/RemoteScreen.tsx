@@ -153,29 +153,36 @@ export default function RemoteScreen({
 
   return (
     <div className={cls}>
-      <header className="remote-top">
-        <span className="status-dot" />
-        <span className="grow">Connected</span>
-        <button className={`icon-btn ${muted ? '' : 'on'}`} onClick={() => setMuted((m) => !m)}>
-          <SpeakerIcon muted={muted} />
-          {muted ? 'Unmute' : 'Mute'}
-        </button>
-        <button className={`icon-btn ${keyboardOpen ? 'on' : ''}`} onClick={() => setKeyboardOpen((k) => !k)}>
-          <KeyboardIcon />
-          Keyboard
-        </button>
-        <button className={`icon-btn ${gamepadMode ? 'on' : ''}`} onClick={() => setGamepadMode((m) => !m)}>
-          <KeyboardIcon />
-          Gamepad
-        </button>
-        <button className="icon-btn" onClick={toggleFullscreen}>
-          <FullscreenIcon active={fullscreen} />
-        </button>
-        <button className="icon-btn danger" onClick={session.disconnect}>
-          <DisconnectIcon />
-          End
-        </button>
-      </header>
+      {!gamepadMode && (
+        <header className="remote-top">
+          <span className="status-dot" />
+          <span className="grow">Connected</span>
+          <button className={`icon-btn ${muted ? '' : 'on'}`} onClick={() => setMuted((m) => !m)}>
+            <SpeakerIcon muted={muted} />
+            {muted ? 'Unmute' : 'Mute'}
+          </button>
+          <button className={`icon-btn ${keyboardOpen ? 'on' : ''}`} onClick={() => setKeyboardOpen((k) => !k)}>
+            <KeyboardIcon />
+            Keyboard
+          </button>
+          <button className="icon-btn" onClick={() => setGamepadMode(true)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
+              <path d="M6 11h4M8 9v4" />
+              <circle cx="15.5" cy="12" r="0.5" fill="currentColor" />
+              <circle cx="17.5" cy="10" r="0.5" fill="currentColor" />
+              <path d="M17.3 5H6.7a4 4 0 0 0-3.9 3.2L2 13a3 3 0 0 0 3 3.5c1.2 0 2-.8 2-2v-1h10v1c0 1.2.8 2 2 2a3 3 0 0 0 3-3.5l-.8-4.8A4 4 0 0 0 17.3 5z" />
+            </svg>
+            Gamepad
+          </button>
+          <button className="icon-btn" onClick={toggleFullscreen}>
+            <FullscreenIcon active={fullscreen} />
+          </button>
+          <button className="icon-btn danger" onClick={session.disconnect}>
+            <DisconnectIcon />
+            End
+          </button>
+        </header>
+      )}
 
       <div className="video-wrap" onPointerDown={poke} onPointerMove={poke}>
         <DisplayGrid
@@ -189,19 +196,32 @@ export default function RemoteScreen({
         ) : (
           <Trackpad sendInput={session.sendInput} />
         )}
-        <ScrollBar sendInput={session.sendInput} />
+        {!gamepadMode && <ScrollBar sendInput={session.sendInput} />}
       </div>
 
-      {fullscreen && (
+      {gamepadMode && (
+        <button className="float-exit gamepad-exit" onClick={() => setGamepadMode(false)} aria-label="Exit gamepad">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="20" height="20">
+            <path d="M6 11h4M8 9v4" />
+            <circle cx="15.5" cy="12" r="0.5" fill="currentColor" />
+            <circle cx="17.5" cy="10" r="0.5" fill="currentColor" />
+            <path d="M17.3 5H6.7a4 4 0 0 0-3.9 3.2L2 13a3 3 0 0 0 3 3.5c1.2 0 2-.8 2-2v-1h10v1c0 1.2.8 2 2 2a3 3 0 0 0 3-3.5l-.8-4.8A4 4 0 0 0 17.3 5z" />
+          </svg>
+        </button>
+      )}
+
+      {fullscreen && !gamepadMode && (
         <button className="float-exit" onClick={toggleFullscreen} aria-label="Exit fullscreen">
           <FullscreenIcon active />
         </button>
       )}
 
-      <div className="controls">
-        {keyboardOpen && <Keyboard sendInput={session.sendInput} />}
-        <ModifierBar sendInput={session.sendInput} />
-      </div>
+      {!gamepadMode && (
+        <div className="controls">
+          {keyboardOpen && <Keyboard sendInput={session.sendInput} />}
+          <ModifierBar sendInput={session.sendInput} />
+        </div>
+      )}
     </div>
   );
 }

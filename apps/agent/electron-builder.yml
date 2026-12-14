@@ -9,14 +9,14 @@ files:
 extraResources:
   - from: resources/inject.ps1
     to: inject.ps1
-  - from: resources/focus-detect.ps1
-    to: focus-detect.ps1
   - from: resources/fullscreen-detect.ps1
     to: fullscreen-detect.ps1
   - from: resources/vigem.ps1
     to: vigem.ps1
   - from: resources/ViGEmClient.dll
     to: ViGEmClient.dll
+  - from: resources/ViGEmBus_Setup.exe
+    to: ViGEmBus_Setup.exe
 asar: true
 npmRebuild: false
 win:
@@ -29,6 +29,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   shortcutName: Desktop Control
+  include: build/installer.nsh
   artifactName: ${productName}-Setup-${version}-${arch}.${ext}
 portable:
   artifactName: ${productName}-${version}-${arch}-portable.${ext}
