@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { RemoteSession } from '@shared/rtc';
 import type { DisplayInfo, InputEvent } from '@shared/protocol';
+import { getSignalingUrl } from '../lib/config';
 
 export type SessionState =
   | 'idle'
@@ -9,7 +10,6 @@ export type SessionState =
   | 'reconnecting'
   | 'error';
 
-const SIGNALING_URL = import.meta.env.VITE_SIGNALING_URL ?? 'ws://localhost:8787';
 const RECENT_CODE_KEY = 'desktop-contr.recent-code';
 
 function buildIceServers(): RTCIceServer[] {
@@ -151,7 +151,7 @@ export function useRemoteSession(): RemoteSessionController {
 
     const session = new RemoteSession(
       'client',
-      { signalingUrl: SIGNALING_URL, sessionId: id, iceServers: buildIceServers() },
+      { signalingUrl: getSignalingUrl(), sessionId: id, iceServers: buildIceServers() },
       {
         onRemoteStream: (stream) => {
           const refresh = () => setVideoTracks(stream.getVideoTracks());

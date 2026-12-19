@@ -12,8 +12,12 @@
     "dev:server": "npm run dev -w @desktop-contr/server",
     "dev:web": "npm run dev -w @desktop-contr/web",
     "dev:agent": "npm run dev -w @desktop-contr/agent",
+    "dev:camera": "npm run dev -w @desktop-contr/camera-control",
     "build:web": "npm run build -w @desktop-contr/web",
+    "build:apk": "npm run android:apk -w @desktop-contr/web",
     "build:agent": "npm run build -w @desktop-contr/agent",
+    "build:camera": "npm run build -w @desktop-contr/camera-control",
+    "dist:camera": "npm run dist -w @desktop-contr/camera-control",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "engines": {

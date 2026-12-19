@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Desktop Control</string>
+    <string name="title_activity_main">Desktop Control</string>
+    <string name="package_name">com.desktopcontr.app</string>
+    <string name="custom_url_scheme">com.desktopcontr.app</string>
+</resources>

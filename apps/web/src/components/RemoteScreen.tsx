@@ -6,6 +6,18 @@ import ScrollBar from './ScrollBar';
 import ModifierBar from './ModifierBar';
 import Keyboard from './Keyboard';
 import Gamepad from './Gamepad';
+import HandControl from './HandControl';
+
+function HandIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M18 11V6a2 2 0 0 0-4 0v5" />
+      <path d="M14 10V4a2 2 0 0 0-4 0v6" />
+      <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
+      <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+    </svg>
+  );
+}
 
 function SpeakerIcon({ muted }: { muted: boolean }) {
   return (
@@ -74,6 +86,7 @@ export default function RemoteScreen({
   const [muted, setMuted] = useState(true);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [gamepadMode, setGamepadMode] = useState(false);
+  const [handMode, setHandMode] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [uiVisible, setUiVisible] = useState(true);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -159,11 +172,15 @@ export default function RemoteScreen({
           <span className="grow">Connected</span>
           <button className={`icon-btn ${muted ? '' : 'on'}`} onClick={() => setMuted((m) => !m)}>
             <SpeakerIcon muted={muted} />
-            {muted ? 'Unmute' : 'Mute'}
+            <span className="lbl">{muted ? 'Unmute' : 'Mute'}</span>
           </button>
           <button className={`icon-btn ${keyboardOpen ? 'on' : ''}`} onClick={() => setKeyboardOpen((k) => !k)}>
             <KeyboardIcon />
-            Keyboard
+            <span className="lbl">Keyboard</span>
+          </button>
+          <button className={`icon-btn ${handMode ? 'on' : ''}`} onClick={() => setHandMode((h) => !h)}>
+            <HandIcon />
+            <span className="lbl">Hands</span>
           </button>
           <button className="icon-btn" onClick={() => setGamepadMode(true)}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
@@ -172,14 +189,14 @@ export default function RemoteScreen({
               <circle cx="17.5" cy="10" r="0.5" fill="currentColor" />
               <path d="M17.3 5H6.7a4 4 0 0 0-3.9 3.2L2 13a3 3 0 0 0 3 3.5c1.2 0 2-.8 2-2v-1h10v1c0 1.2.8 2 2 2a3 3 0 0 0 3-3.5l-.8-4.8A4 4 0 0 0 17.3 5z" />
             </svg>
-            Gamepad
+            <span className="lbl">Gamepad</span>
           </button>
           <button className="icon-btn" onClick={toggleFullscreen}>
             <FullscreenIcon active={fullscreen} />
           </button>
           <button className="icon-btn danger" onClick={session.disconnect}>
             <DisconnectIcon />
-            End
+            <span className="lbl">End</span>
           </button>
         </header>
       )}
@@ -197,6 +214,9 @@ export default function RemoteScreen({
           <Trackpad sendInput={session.sendInput} />
         )}
         {!gamepadMode && <ScrollBar sendInput={session.sendInput} />}
+        {handMode && !gamepadMode && (
+          <HandControl sendInput={session.sendInput} onClose={() => setHandMode(false)} />
+        )}
         {session.pcGame && (
           <div className="capture-paused">Capture paused — watch your PC screen</div>
         )}

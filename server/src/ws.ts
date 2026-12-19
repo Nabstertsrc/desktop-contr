@@ -49,6 +49,7 @@ function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
 function json(res: ServerResponse, status: number, body: unknown): void {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Access-Control-Allow-Origin', '*');
   res.end(JSON.stringify(body));
 }
 
@@ -88,6 +89,17 @@ async function handleWake(req: IncomingMessage, res: ServerResponse): Promise<vo
 }
 
 const httpServer = createServer((req, res) => {
+  if (req.method === 'OPTIONS') {
+    // CORS preflight (the web client / APK call /wake and /health cross-origin).
+    res.writeHead(204, {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Max-Age': '86400',
+    });
+    res.end();
+    return;
+  }
   if (req.url === '/wake') {
     void handleWake(req, res);
     return;

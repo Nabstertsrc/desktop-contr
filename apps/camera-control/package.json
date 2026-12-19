@@ -1,0 +1,30 @@
+{
+  "name": "@desktop-contr/camera-control",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone PC camera hand-gesture controller — control your Windows PC with your webcam, offline and without streaming.",
+  "author": "Nabstertsrc",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "setup:assets": "node scripts/setup-assets.mjs",
+    "predev": "node scripts/setup-assets.mjs",
+    "dev": "electron-vite dev",
+    "prebuild": "node scripts/setup-assets.mjs",
+    "build": "electron-vite build",
+    "predist": "node scripts/setup-assets.mjs",
+    "dist": "electron-vite build && electron-builder --win",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.4.0",
+    "vosk-browser": "^0.0.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "electron": "31.7.7",
+    "electron-builder": "^24.13.3",
+    "electron-vite": "^2.3.0",
+    "typescript": "^5.4.5",
+    "vite": "^5.3.1"
+  }
+}

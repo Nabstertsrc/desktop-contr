@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Camera Control</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="dot" id="dot"></span>
+          <h1>Camera Control</h1>
+          <span class="badge">Offline · No streaming</span>
+        </div>
+        <div class="top-actions">
+          <button id="pinBtn" class="chip-btn" title="Keep window on top">Pin</button>
+          <button id="miniBtn" class="chip-btn" title="Toggle mini floating window">Mini</button>
+        </div>
+      </header>
+
+      <div class="stage mirror" id="stage">
+        <video id="video" playsinline muted></video>
+        <canvas id="canvas"></canvas>
+        <div class="stage-empty" id="emptyMsg">
+          Click <b>Start Camera</b> to control your PC with hand gestures.
+        </div>
+        <div class="hud">
+          <span class="pill" id="modeLabel">Stopped</span>
+          <span class="pill dim" id="fpsLabel">-- fps</span>
+        </div>
+        <div class="toast hidden" id="toast"></div>
+        <div class="learn-overlay hidden" id="learnOverlay">
+          <div class="learn-text" id="learnText"></div>
+          <div class="progress"><div id="learnBar"></div></div>
+        </div>
+      </div>
+
+      <div class="bar">
+        <button id="toggleBtn" class="btn primary">Start Camera</button>
+        <button id="pauseBtn" class="btn ghost" disabled title="Global shortcut: Ctrl+Shift+H">Pause</button>
+      </div>
+
+      <p class="error hidden" id="errorBox"></p>
+
+      <div class="panel" id="panel">
+        <section>
+          <h2>Camera &amp; Pointer</h2>
+          <label class="row">
+            <span>Webcam</span>
+            <select id="cameraSelect"></select>
+          </label>
+          <div class="seg">
+            <button id="modeTouch" class="on" title="Your index fingertip works like a finger on a touchscreen">Touchpad</button>
+            <button id="modeRel" title="Hand motion nudges the cursor, like a laptop trackpad">Relative</button>
+            <button id="modeAbs" title="The whole camera frame maps to the screen">Absolute</button>
+          </div>
+          <p class="hint" id="modeHint"></p>
+          <label class="row" id="padRow">
+            <span>Touch area</span>
+            <input id="padRange" type="range" min="0.05" max="0.38" step="0.01" />
+            <span class="val" id="padVal">48%</span>
+          </label>
+          <label class="row">
+            <span>Speed</span>
+            <input id="speedRange" type="range" min="0.3" max="3" step="0.1" />
+            <span class="val" id="speedVal">1.0×</span>
+          </label>
+          <label class="row">
+            <span>Smoothing</span>
+            <input id="smoothRange" type="range" min="0" max="1" step="0.05" />
+            <span class="val" id="smoothVal">50%</span>
+          </label>
+          <label class="row toggle">
+            <span>Mirror left / right</span>
+            <input id="mirrorCheck" type="checkbox" />
+          </label>
+          <p class="hint">Global hotkey: <b>Ctrl + Shift + H</b> pauses or resumes hand control from any app.</p>
+        </section>
+
+        <section>
+          <h2>My gestures — teach it your poses</h2>
+          <p class="hint">
+            Show <b>one hand</b> making the pose, press Learn, and hold it while it records (tilt your hand a little
+            for better recognition). Then choose what it does. Avoid open hand, pinching and a fist — those are used for
+            moving, clicking and pausing.
+          </p>
+          <div class="add-row">
+            <input id="gestureName" type="text" maxlength="24" placeholder="Name, e.g. Peace sign" />
+            <button id="learnBtn" class="chip-btn strong" disabled>Learn</button>
+            <button id="learnCancel" class="chip-btn hidden">Cancel</button>
+          </div>
+          <div id="customList" class="gesture-list"></div>
+        </section>
+
+        <section>
+          <h2>Voice commands</h2>
+          <div class="add-row">
+            <button id="voiceBtn" class="btn ghost">Turn on voice</button>
+          </div>
+          <p class="hint" id="voiceStatus">Off. Runs offline on your PC — nothing is sent anywhere.</p>
+          <div class="heard hidden" id="heard"></div>
+          <label class="row toggle">
+            <span>Require wake word “computer” first</span>
+            <input id="wakeCheck" type="checkbox" />
+          </label>
+          <div id="voiceList" class="gesture-list"></div>
+          <div class="add-row wrap">
+            <input id="newPhrase" type="text" maxlength="40" placeholder="Say… (e.g. open mail)" />
+            <select id="newTarget"></select>
+            <button id="addVoice" class="chip-btn strong">Add</button>
+          </div>
+          <p class="hint">
+            Say “computer start typing” to dictate text into the focused window, and “stop typing” to finish.
+            Use simple English words for custom phrases.
+          </p>
+        </section>
+
+        <section>
+          <h2>Two-hand &amp; swipe gestures</h2>
+          <div id="builtinActions" class="gesture-list"></div>
+        </section>
+
+        <section>
+          <h2>Built-in Gestures</h2>
+          <ul class="guide">
+            <li><span>☝️</span> <b>Move your index finger</b> — Move the cursor (touchpad mode: like a touchscreen)</li>
+            <li><span>🤏</span> <b>Pinch thumb + index</b> — Click · hold &amp; move to drag · pinch twice = double-click</li>
+            <li><span>🫰</span> <b>Pinch thumb + middle</b> — Right-click</li>
+            <li><span>✌️</span> <b>Two fingers up</b> — Scroll in any direction</li>
+            <li><span>🤟</span> <b>Three fingers, flick</b> — Swipe left / right</li>
+            <li><span>✊</span> <b>Fist</b> — Lift your finger: pause so you can reposition</li>
+            <li><span>🙌</span> <b>Two hands apart / together</b> — Maximize / close (customisable)</li>
+          </ul>
+        </section>
+
+        <button id="resetBtn" class="btn ghost">Reset to defaults</button>
+      </div>
+    </div>
+
+    <script type="module" src="./src/index.ts"></script>
+  </body>
+</html>

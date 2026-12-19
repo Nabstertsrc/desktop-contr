@@ -1,0 +1,22 @@
+name = "desktop-contr-signaling"
+main = "src/index.ts"
+compatibility_date = "2025-02-01"
+
+# Serves the built web client (apps/web/dist) on the same origin as /ws, with
+# unlimited free static bandwidth on Cloudflare Workers (no Netlify needed).
+[assets]
+directory = "../../apps/web/dist"
+binding = "ASSETS"
+
+[durable_objects]
+bindings = [
+  { name = "ROOMS", class_name = "RoomDO" }
+]
+
+# SQLite-backed Durable Objects are included on the Cloudflare Workers Free plan
+# (always-on, no sleep, 100k req/day).
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomDO"]
+
+# Optional: set PAIRING_SECRET via `npx wrangler secret put PAIRING_SECRET`

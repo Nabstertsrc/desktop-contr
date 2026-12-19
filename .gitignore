@@ -9,3 +9,16 @@ release/
 *.log
 .vite/
 .netlify/
+
+# Generated: copied/downloaded by setup scripts
+apps/web/public/mediapipe/
+apps/camera-control/src/renderer/public/mediapipe/
+apps/camera-control/src/renderer/public/models/
+
+# Android signing secrets (never commit)
+*.keystore
+*.jks
+keystore.properties
+apps/web/release/
+.wrangler/
+.dev.vars

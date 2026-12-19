@@ -1,4 +1,4 @@
-name: Build Windows client
+name: Build & Release Installers
 
 on:
   workflow_dispatch:
@@ -6,8 +6,12 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+
 jobs:
-  build:
+  build-host:
+    name: Windows — Desktop Control Host
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,19 +23,87 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build installer + portable exe
+      - name: Build Desktop Control installer + portable exe
         run: npm run dist -w @desktop-contr/agent
 
-      - name: Upload portable exe (artifact)
+      - name: Upload Desktop Control Windows binaries
         uses: actions/upload-artifact@v4
         with:
-          name: desktop-control-portable
-          path: apps/agent/release/*portable*.exe
-
-      - name: Attach to GitHub release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
+          name: desktop-control-windows
+          path: |
             apps/agent/release/*portable*.exe
             apps/agent/release/*Setup*.exe
+
+  build-camera-control:
+    name: Windows — Camera Control Standalone
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Camera Control installer + portable exe
+        run: npm run dist -w @desktop-contr/camera-control
+
+      - name: Upload Camera Control Windows binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: camera-control-windows
+          path: |
+            apps/camera-control/release/*portable*.exe
+            apps/camera-control/release/*Setup*.exe
+
+  build-android:
+    name: Android — Desktop Control APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Android APK
+        run: |
+          chmod +x apps/web/android/gradlew
+          npm run build:apk
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-control-android
+          path: apps/web/release/Desktop-Control.apk
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-host, build-camera-control, build-android]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: List release assets
+        run: ls -lh release-assets
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*

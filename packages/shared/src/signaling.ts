@@ -18,7 +18,8 @@ export class SignalingClient {
 
   connect(url: string, sessionId: string, role: Role, token?: string): Promise<void> {
     return new Promise<void>((resolve, reject) => {
-      const ws = new WebSocket(url);
+      const sep = url.includes('?') ? '&' : '?';
+      const ws = new WebSocket(`${url}${sep}sessionId=${encodeURIComponent(sessionId)}`);
       this.ws = ws;
       let settled = false;
 

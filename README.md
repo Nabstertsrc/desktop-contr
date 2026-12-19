@@ -85,13 +85,23 @@ Copy `.env.example` values where relevant:
 
 ## Deployment
 
-### 1. Client (PWA) on Vercel or Netlify
+### 1. Client (PWA & Android APK)
 
-The client is a static Vite build, so it deploys to either host. **Currently
-deployed:**
+The client is a static Vite build (deployable to Vercel/Netlify/Cloudflare) and
+also builds as a native Android APK via Capacitor:
 
-- Client (Netlify): `https://desktop-contr-app.netlify.app`
-- Signaling (Render, free): `wss://desktop-contr-signaling.onrender.com`
+- **Android APK:** run `npm run build:apk` to produce
+  `apps/web/release/Desktop-Control.apk` (see [`docs/android-apk.md`](docs/android-apk.md)).
+  Tap **Server settings** on the connect screen to point it at your signaling
+  server.
+- **Hand-gesture control:** tap **Hands** while connected to control the cursor
+  with your phone's camera (100% on-device via MediaPipe WASM — no cloud API or
+  per-use cost). Supports open-hand cursor move, pinch click/drag, two-finger
+  scroll, two-hand spread/together (e.g. maximize / close window), three-finger
+  swipes, and customizable actions in the gesture settings sheet.
+- **Web / PWA (Netlify / Vercel):**
+  - Client (Netlify): `https://desktop-contr-app.netlify.app`
+  - Signaling (Render, free): `wss://desktop-contr-signaling.onrender.com`
 
 See [`docs/netlify-deploy.md`](docs/netlify-deploy.md) and
 [`docs/hosting-signaling.md`](docs/hosting-signaling.md) for the exact CLI/Git
@@ -113,11 +123,14 @@ URL and connecting from an iPhone) is in
 
 ### 2. Signaling server
 
-Vercel/Netlify cannot host long-lived WebSockets. Run `server/src/ws.ts` on a
-free WebSocket-capable host — **Render's free tier is the easiest** (a
-`Dockerfile` + `render.yaml` blueprint are included). Full steps:
-[`docs/hosting-signaling.md`](docs/hosting-signaling.md). Alternatives: Railway,
-Koyeb, Fly.io, or a managed realtime service (Ably, Pusher, Supabase Realtime).
+Vercel/Netlify cannot host long-lived WebSockets. Two free options are
+included (full steps in [`docs/hosting-signaling.md`](docs/hosting-signaling.md)):
+
+- **Cloudflare Workers + Durable Objects (`server/worker/`) — recommended:**
+  free tier, **100% uptime, never sleeps**, 0 ms cold start. Deploy with
+  `cd server/worker && npx wrangler deploy`.
+- **Render / Railway / Koyeb / Fly.io (`server/src/ws.ts`):** `Dockerfile` +
+  `render.yaml` blueprint included (Render's free tier sleeps after 15 min idle).
 
 ### 3. Host agent
 

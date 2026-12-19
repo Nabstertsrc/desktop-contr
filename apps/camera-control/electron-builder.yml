@@ -1,0 +1,26 @@
+appId: com.desktopcontrol.camera
+productName: Camera Control
+directories:
+  output: release
+  buildResources: ../agent/build
+files:
+  - out/**
+  - package.json
+extraResources:
+  - from: ../agent/resources/inject.ps1
+    to: inject.ps1
+asar: true
+npmRebuild: false
+win:
+  icon: ../agent/build/icon.png
+  target:
+    - nsis
+    - portable
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Camera Control
+  artifactName: ${productName}-Setup-${version}-${arch}.${ext}
+portable:
+  artifactName: ${productName}-${version}-${arch}-portable.${ext}

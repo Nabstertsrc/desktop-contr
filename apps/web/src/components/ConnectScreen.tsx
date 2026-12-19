@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import type { RemoteSessionController } from '../hooks/useRemoteSession';
+import { DEFAULT_SIGNALING_URL, getSignalingUrl, setSignalingUrl, signalingHttpBase } from '../lib/config';
+import { loadSettings, saveSettings, type GestureSettings } from '../gestures/settings';
+import GestureSettingsPanel from './GestureSettings';
 
-const SIGNALING_URL = import.meta.env.VITE_SIGNALING_URL ?? 'ws://localhost:8787';
 const DOWNLOAD_URL =
   import.meta.env.VITE_DOWNLOAD_URL ?? 'https://github.com/Nabstertsrc/desktop-contr/releases/latest';
-
-function httpBase(wsUrl: string): string {
-  return wsUrl.replace(/^ws:/, 'http:').replace(/^wss:/, 'https:');
-}
 
 async function wakePc(): Promise<string> {
   const body: Record<string, string | undefined> = {};
@@ -16,7 +14,7 @@ async function wakePc(): Promise<string> {
   if (mac) body.mac = mac;
   if (secret) body.secret = secret;
 
-  const res = await fetch(`${httpBase(SIGNALING_URL)}/wake`, {
+  const res = await fetch(`${signalingHttpBase()}/wake`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -35,6 +33,23 @@ export default function ConnectScreen({
 }) {
   const [code, setCode] = useState('');
   const [wakeStatus, setWakeStatus] = useState<string | null>(null);
+  const [showServer, setShowServer] = useState(false);
+  const [serverUrl, setServerUrl] = useState(getSignalingUrl);
+  const [serverStatus, setServerStatus] = useState<string | null>(null);
+  const [showGestures, setShowGestures] = useState(false);
+  const [gestureSettings, setGestureSettings] = useState<GestureSettings>(loadSettings);
+
+  const saveServer = async () => {
+    const url = setSignalingUrl(serverUrl);
+    setServerUrl(url);
+    setServerStatus('Checking…');
+    try {
+      const res = await fetch(`${signalingHttpBase()}/health`, { cache: 'no-store' });
+      setServerStatus(res.ok ? '✓ Server reachable' : `Saved (server replied ${res.status})`);
+    } catch {
+      setServerStatus('Saved — but the server did not respond (it may be asleep or the URL is wrong).');
+    }
+  };
 
   const connect = () => {
     const c = code.trim();
@@ -50,6 +65,16 @@ export default function ConnectScreen({
           <p className="subtitle">
             Attempt {session.reconnectAttempt} · code {session.sessionId ?? ''}
           </p>
+          <p className="wake-status">Server: {getSignalingUrl()}</p>
+          <button
+            className="btn btn-ghost"
+            onClick={() => {
+              session.disconnect();
+              setShowServer(true);
+            }}
+          >
+            Change server
+          </button>
           <button className="btn btn-ghost" onClick={session.disconnect}>
             Cancel
           </button>
@@ -112,6 +137,10 @@ export default function ConnectScreen({
           </button>
         )}
 
+        <button className="btn btn-ghost" onClick={() => setShowGestures(true)}>
+          ✋ Hand gesture settings
+        </button>
+
         <button className="btn btn-ghost" onClick={() => void wake()}>
           Wake PC
         </button>
@@ -122,6 +151,49 @@ export default function ConnectScreen({
 
         {wakeStatus && <p className="wake-status">{wakeStatus}</p>}
         {session.error && <p className="error">{session.error}</p>}
+
+        {showServer ? (
+          <div className="server-settings">
+            <input
+              value={serverUrl}
+              inputMode="url"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              placeholder="wss://your-server.workers.dev/ws"
+              onChange={(e) => setServerUrl(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && void saveServer()}
+            />
+            <button className="btn btn-ghost" onClick={() => void saveServer()}>
+              Save server
+            </button>
+            <button
+              className="link-btn"
+              onClick={() => {
+                setServerUrl(setSignalingUrl(''));
+                setServerStatus('Reset to default');
+              }}
+            >
+              Reset to default ({DEFAULT_SIGNALING_URL})
+            </button>
+            {serverStatus && <p className="hint">{serverStatus}</p>}
+            <p className="hint">Use the same server URL as the Windows host app.</p>
+          </div>
+        ) : (
+          <button className="link-btn" onClick={() => setShowServer(true)}>
+            Server settings
+          </button>
+        )}
+        {showGestures && (
+          <GestureSettingsPanel
+            settings={gestureSettings}
+            onChange={(s) => {
+              setGestureSettings(s);
+              saveSettings(s);
+            }}
+            onClose={() => setShowGestures(false)}
+          />
+        )}
       </div>
     </div>
   );

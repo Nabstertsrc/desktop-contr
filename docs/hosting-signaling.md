@@ -1,13 +1,33 @@
 # Hosting the signaling server (free WebSocket)
 
-The signaling server (`server/src/ws.ts`) needs a long-lived WebSocket socket,
-so it can't run on Netlify/Vercel. It is a single self-contained Node process
-and runs free on any WebSocket-capable PaaS. A `Dockerfile` and `render.yaml`
-blueprint are included.
+The signaling server needs a long-lived WebSocket socket, so it can't run on
+Netlify/Vercel. Two free options are included:
+
+## Option A — Cloudflare Workers + Durable Objects (recommended, 100% uptime, never sleeps)
+
+`server/worker/` runs on Cloudflare's free tier using SQLite-backed Durable
+Objects with WebSocket Hibernation, **and** serves the built web client
+(`apps/web/dist`) with **unlimited free static bandwidth** (no Netlify/Vercel
+needed). Unlike Render's free tier, **it never sleeps** (0 ms cold start,
+100,000 Worker/DO requests/day free, $0/month).
+
+```powershell
+cd server/worker
+npm install
+npx wrangler login
+npm run deploy
+```
+
+Wrangler prints your `https://<name>.<subdomain>.workers.dev` URL:
+- Open `https://<name>.<subdomain>.workers.dev` on your phone for the web/PWA
+  client (it automatically connects to `wss://<name>.<subdomain>.workers.dev/ws`).
+- Use `wss://<name>.<subdomain>.workers.dev/ws` in the Windows host app and in
+  the Android APK (**Server settings**).
+- Check `https://<name>.<subdomain>.workers.dev/health` to verify it's live.
+
+## Option B — Render (free, sleeps after 15 min idle)
 
 **Currently deployed on Render (free):** `wss://desktop-contr-signaling.onrender.com`
-
-## Option A — Render (free, recommended)
 
 1. Push the repo to GitHub.
 2. Go to **render.com → New + → Blueprint** → connect GitHub → select the repo.
@@ -23,7 +43,7 @@ blueprint are included.
 If the service name is taken, edit `name` in `render.yaml` and redeploy the
 blueprint (or create a "Web Service" manually and point it at the `Dockerfile`).
 
-## Option B — Railway / Koyeb / Fly.io
+## Option C — Railway / Koyeb / Fly.io
 
 Any of these can build the included `Dockerfile`:
 

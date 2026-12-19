@@ -689,6 +689,321 @@ button:disabled {
   color: #fff;
 }
 
+/* --- Narrow header: icons only ------------------------------------------- */
+
+@media (max-width: 520px) {
+  .remote-top .lbl {
+    display: none;
+  }
+  .remote-top {
+    gap: 6px;
+  }
+}
+
+/* --- Hand-gesture control ------------------------------------------------ */
+
+.hand-pip {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 6;
+  width: 168px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(17, 24, 35, 0.82);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+  touch-action: manipulation;
+}
+
+.remote.fullscreen .hand-pip {
+  top: calc(64px + env(safe-area-inset-top));
+}
+.remote.fullscreen.hide-ui .hand-pip {
+  top: calc(10px + env(safe-area-inset-top));
+}
+
+.hand-pip-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #000;
+}
+.hand-pip-media video,
+.hand-pip-media canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.hand-pip.mirror .hand-pip-media video,
+.hand-pip.mirror .hand-pip-media canvas {
+  transform: scaleX(-1);
+}
+.hand-pip-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+/* Preview hidden: keep the <video> alive (tracking needs it) but invisible. */
+.hand-pip.compact {
+  width: auto;
+}
+.hand-pip.compact .hand-pip-media {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hand-pip-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px 5px 10px;
+}
+.hand-status {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hand-status.live {
+  color: var(--text);
+}
+.pip-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text-dim);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  flex: none;
+}
+.pip-btn:active {
+  background: var(--surface-3);
+}
+.hand-error {
+  padding: 6px 10px 9px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #fca5a5;
+  white-space: normal;
+}
+
+.gesture-toast {
+  position: fixed;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%);
+  z-index: 40;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: rgba(14, 143, 227, 0.92);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: toast-pop 0.18s ease-out;
+}
+@keyframes toast-pop {
+  from {
+    transform: translate(-50%, -50%) scale(0.85);
+    opacity: 0;
+  }
+}
+
+/* --- Bottom sheet (settings) --------------------------------------------- */
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sheet h2 {
+  font-size: 18px;
+}
+.sheet h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-faint);
+  margin-bottom: 8px;
+}
+.sheet section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sheet .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.sheet .row > span:first-child {
+  width: 92px;
+  color: var(--text-dim);
+}
+.sheet .row.toggle > span:first-child {
+  flex: 1;
+  width: auto;
+}
+.sheet .row input[type='range'] {
+  flex: 1;
+  accent-color: var(--accent);
+}
+.sheet .row input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.sheet .val {
+  width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.seg {
+  display: flex;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+.seg button {
+  flex: 1;
+  padding: 8px 6px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.seg button.on {
+  background: var(--accent);
+  color: #fff;
+}
+.gesture-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  font-size: 14px;
+}
+.gesture-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gesture-icon {
+  min-width: 44px;
+  font-size: 18px;
+  text-align: center;
+}
+.gesture-row select {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-size: 14px;
+}
+.sheet .hint {
+  color: var(--text-faint);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.sheet .warn {
+  color: #f59e0b;
+  font-size: 12px;
+}
+.guide {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.guide li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.guide b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* --- Server settings (connect screen) ------------------------------------ */
+
+.server-settings {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+.connect-card .server-settings input {
+  font-size: 14px;
+  letter-spacing: 0;
+  text-align: left;
+  padding: 11px 12px;
+}
+.server-settings .hint {
+  color: var(--text-faint);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.link-btn {
+  color: var(--text-faint);
+  font-size: 12px;
+  text-decoration: underline;
+}
+
 /* --- Landscape media query (auto fullscreen layout) ---------------------- */
 
 @media (orientation: landscape) and (max-height: 520px) {
